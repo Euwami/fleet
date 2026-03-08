@@ -1,0 +1,4479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TransitHub - Vehicle & Delivery Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Modern Blue & Orange Theme */
+            --background: #f8f9fa;
+            --foreground: #1a1a1a;
+            --card: #ffffff;
+            --card-foreground: #1a1a1a;
+            --primary: #2563eb;
+            --primary-foreground: #ffffff;
+            --secondary: #ea580c;
+            --secondary-foreground: #ffffff;
+            --muted: #f1f5f9;
+            --muted-foreground: #64748b;
+            --accent: #ea580c;
+            --accent-foreground: #ffffff;
+            --border: #e2e8f0;
+            --input: #f1f5f9;
+            --radius: 10px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            line-height: 1.5;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--muted);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary);
+        }
+
+        /* Authentication Styles */
+        .auth-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .auth-container.hidden {
+            display: none;
+        }
+
+        .auth-box {
+            background-color: var(--card);
+            border-radius: var(--radius);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 450px;
+            width: 100%;
+            padding: 2rem;
+            animation: slideUp 0.5s ease;
+        }
+
+        .auth-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            flex-direction: column;
+        }
+
+        .auth-logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .auth-title {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: var(--foreground);
+            margin: 0;
+        }
+
+        .auth-subtitle {
+            font-size: 0.9rem;
+            color: var(--muted-foreground);
+            margin: 0.5rem 0 0 0;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--foreground);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-input {
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: var(--input);
+            color: var(--foreground);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Role Selection Modal */
+        .role-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .role-modal.active {
+            display: flex;
+        }
+
+        .role-modal-content {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            animation: slideUp 0.3s ease;
+        }
+
+        .role-modal-header {
+            background: linear-gradient(to right, var(--primary), rgba(37, 99, 235, 0.5));
+            color: var(--primary-foreground);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            position: sticky;
+            top: 0;
+            z-index: 51;
+        }
+
+        .role-modal-header-content h2 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .role-modal-header-content p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            margin: 0.25rem 0 0 0;
+        }
+
+        .role-modal-close {
+            background: none;
+            border: none;
+            color: var(--primary-foreground);
+            font-size: 2rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .role-modal-close:hover {
+            opacity: 1;
+        }
+
+        .role-modal-body {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Role Selector Styles - IMPROVED */
+        .role-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .role-option {
+            padding: 1.5rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background-color: var(--card);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            min-height: 120px;
+            justify-content: center;
+        }
+
+        .role-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .role-option.selected {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(234, 88, 12, 0.05));
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+        }
+
+        .role-icon {
+            font-size: 2rem;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+        }
+
+        .role-option.selected .role-icon {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+        }
+
+        .role-text {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--muted-foreground);
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .role-option.selected .role-text {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .role-description {
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+
+        .auth-button {
+            padding: 0.75rem;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+        }
+
+        .auth-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2);
+        }
+
+        .auth-button:active {
+            transform: translateY(0);
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+        }
+
+        .auth-toggle a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .auth-toggle a:hover {
+            text-decoration: underline;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 0.75rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--muted-foreground);
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .auth-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .auth-form-section {
+            display: none;
+        }
+
+        .auth-form-section.active {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .error-message {
+            background-color: #fee2e2;
+            color: #991b1b;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            display: none;
+            border: 1px solid #fecaca;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-message {
+            background-color: #dcfce7;
+            color: #166534;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            display: none;
+            border: 1px solid #86efac;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        /* Role Selection Button */
+        .role-selection-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+            border: 2px dashed var(--primary);
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .role-selection-btn:hover {
+            background-color: rgba(37, 99, 235, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .selected-role-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background-color: rgba(37, 99, 235, 0.1);
+            border-radius: 8px;
+            margin-top: 0.5rem;
+        }
+
+        .selected-role-text {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive adjustments for role selector */
+        @media (max-width: 768px) {
+            .role-selector {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+            
+            .role-option {
+                padding: 1.25rem 0.75rem;
+                min-height: 100px;
+            }
+            
+            .role-icon {
+                font-size: 1.75rem;
+                width: 50px;
+                height: 50px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-box {
+                padding: 1.5rem;
+            }
+            
+            .role-modal-content {
+                margin: 0.5rem;
+            }
+            
+            .role-modal-body {
+                padding: 1rem;
+            }
+            
+            .role-option {
+                padding: 1rem 0.5rem;
+                min-height: 90px;
+            }
+            
+            .role-icon {
+                font-size: 1.5rem;
+                width: 45px;
+                height: 45px;
+            }
+            
+            .role-text {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Navigation */
+        nav {
+            background: linear-gradient(to right, var(--primary), rgba(37, 99, 235, 0.5));
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            padding: 0 1.5rem;
+            display: none;
+        }
+
+        nav.active {
+            display: block;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            height: 60px;
+            justify-content: space-between;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--primary-foreground);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.125rem;
+            flex-shrink: 0;
+        }
+
+        .nav-logo-icon {
+            width: 35px;
+            height: 35px;
+            background-color: var(--secondary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.125rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--primary-foreground);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 0.95rem;
+            background: none;
+            border: none;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.3);
+            font-weight: 600;
+        }
+
+        .nav-link.hidden {
+            display: none;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-user-info {
+            color: var(--primary-foreground);
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .nav-user-name {
+            font-weight: 600;
+        }
+
+        .nav-user-role {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .nav-logout {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: var(--primary-foreground);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-logout:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(to right, var(--primary), rgba(37, 99, 235, 0.5));
+            color: var(--primary-foreground);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            display: none;
+        }
+
+        header.active {
+            display: block;
+        }
+
+        header .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-logo {
+            width: 40px;
+            height: 40px;
+            background-color: var(--secondary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+
+        .header-title h1 {
+            font-size: 1.875rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .header-title p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .header-time {
+            text-align: right;
+        }
+
+        .header-time .label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .header-time .time {
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Page Sections */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* Main Container */
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            display: none;
+        }
+
+        main.active {
+            display: block;
+        }
+
+        /* Statistics Grid */
+        .statistics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            color: white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: scale(1.05);
+        }
+
+        .stat-card.total {
+            background: linear-gradient(135deg, var(--primary), rgba(37, 99, 235, 0.6));
+        }
+
+        .stat-card.ready {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+        }
+
+        .stat-card.transit {
+            background: linear-gradient(135deg, var(--accent), rgba(234, 88, 12, 0.6));
+        }
+
+        .stat-card.completed {
+            background: linear-gradient(135deg, #22c55e, #86efac);
+        }
+
+        .stat-card.customers {
+            background: linear-gradient(135deg, #8b5cf6, #c084fc);
+        }
+
+        .stat-card.parcels {
+            background: linear-gradient(135deg, #ec4899, #f472b6);
+        }
+
+        .stat-card.booked {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        }
+
+        .stat-card.earnings {
+            background: linear-gradient(135deg, #10b981, #34d399);
+        }
+
+        .stat-card.trips {
+            background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 2.25rem;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            color: var(--foreground);
+        }
+
+        /* Fleet Grid */
+        .fleet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Drivers Grid */
+        .drivers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Vehicle Card */
+        .vehicle-card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .vehicle-card:hover {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-color: var(--accent);
+        }
+
+        /* Driver Card */
+        .driver-card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .driver-card:hover {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-color: var(--accent);
+        }
+
+        .driver-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1rem;
+            color: white;
+        }
+
+        .driver-name {
+            font-size: 1.125rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+            color: var(--foreground);
+        }
+
+        .driver-info {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+            margin: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .driver-license {
+            background-color: var(--muted);
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-top: 0.75rem;
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        /* Customers & Parcels Table */
+        .customers-table {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        thead {
+            background-color: var(--muted);
+            border-bottom: 2px solid var(--border);
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--foreground);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        tbody tr:hover {
+            background-color: var(--muted);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid;
+            white-space: nowrap;
+            display: inline-block;
+        }
+
+        .status-badge.delivered {
+            background-color: #dcfce7;
+            color: #166534;
+            border-color: #86efac;
+        }
+
+        .status-badge.in-delivery {
+            background-color: rgba(234, 88, 12, 0.1);
+            color: var(--accent);
+            border-color: rgba(234, 88, 12, 0.3);
+        }
+
+        .status-badge.pending {
+            background-color: #dbeafe;
+            color: #1e40af;
+            border-color: #93c5fd;
+        }
+
+        .status-badge.ready {
+            background-color: #dbeafe;
+            color: #1e40af;
+            border-color: #93c5fd;
+        }
+
+        .status-badge.in-transit {
+            background-color: rgba(234, 88, 12, 0.1);
+            color: var(--accent);
+            border-color: rgba(234, 88, 12, 0.3);
+        }
+
+        .status-badge.completed {
+            background-color: #dcfce7;
+            color: #166534;
+            border-color: #86efac;
+        }
+
+        .status-badge.booked {
+            background-color: #fef3c7;
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+
+        /* Vehicle Header */
+        .vehicle-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .vehicle-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .vehicle-title {
+            flex: 1;
+        }
+
+        .vehicle-plate {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--foreground);
+            margin: 0.5rem 0 0.25rem 0;
+        }
+
+        .vehicle-route {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+        }
+
+        .vehicle-details {
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+            margin: 1rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .detail-label {
+            color: var(--muted-foreground);
+        }
+
+        .detail-value {
+            font-weight: 500;
+            color: var(--foreground);
+        }
+
+        .schedule-box {
+            margin: 1rem 0;
+            padding: 0.75rem;
+            background-color: rgba(37, 99, 235, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(37, 99, 235, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+        }
+
+        .schedule-label {
+            color: var(--muted-foreground);
+        }
+
+        .schedule-time {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .schedule-time.arrival {
+            color: var(--accent);
+        }
+
+        .vehicle-button {
+            width: 100%;
+            padding: 0.5rem;
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 0.5rem;
+        }
+
+        .vehicle-button:hover {
+            background-color: rgba(37, 99, 235, 0.9);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-header {
+            background: linear-gradient(to right, var(--primary), rgba(37, 99, 235, 0.5));
+            color: var(--primary-foreground);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            position: sticky;
+            top: 0;
+            z-index: 51;
+        }
+
+        .modal-header-content h2 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .modal-header-content p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            margin: 0.25rem 0 0 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--primary-foreground);
+            font-size: 2rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-close:hover {
+            opacity: 1;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Progress Section */
+        .progress-section {
+            background-color: rgba(234, 88, 12, 0.1);
+            border: 1px solid rgba(234, 88, 12, 0.2);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-title {
+            font-weight: bold;
+            color: var(--foreground);
+        }
+
+        .progress-percent {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background-color: var(--muted);
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--accent), var(--secondary));
+            border-radius: 9999px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-times {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+        }
+
+        /* Information Sections */
+        .info-section {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+
+        .info-section:last-child {
+            border-bottom: none;
+        }
+
+        .info-title {
+            font-weight: bold;
+            font-size: 1.125rem;
+            margin-bottom: 0.75rem;
+            color: var(--foreground);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .info-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted-foreground);
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: var(--foreground);
+        }
+
+        .info-input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: var(--input);
+            color: var(--foreground);
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+        }
+
+        /* Status Buttons */
+        .status-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .status-button {
+            flex: 1;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+        }
+
+        .status-button.active {
+            background-color: var(--accent);
+            color: var(--accent-foreground);
+        }
+
+        .status-button:not(.active) {
+            background-color: var(--muted);
+            color: var(--muted-foreground);
+        }
+
+        .status-button:not(.active):hover {
+            background-color: var(--border);
+        }
+
+        /* Operations */
+        .operations-toggle {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .operations-toggle:hover {
+            background-color: rgba(37, 99, 235, 0.2);
+        }
+
+        .operations-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .operation-button {
+            padding: 0.75rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .operation-button.depart {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .operation-button.depart:hover:not(:disabled) {
+            background-color: #2563eb;
+        }
+
+        .operation-button.arrive {
+            background-color: #22c55e;
+            color: white;
+        }
+
+        .operation-button.arrive:hover:not(:disabled) {
+            background-color: #16a34a;
+        }
+
+        .operation-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Modal Action Buttons */
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            margin-top: 1rem;
+        }
+
+        .modal-button {
+            flex: 1;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: var(--card);
+            color: var(--foreground);
+        }
+
+        .modal-button:hover {
+            background-color: var(--muted);
+        }
+
+        .modal-button.primary {
+            background-color: var(--accent);
+            color: var(--accent-foreground);
+            border-color: var(--accent);
+        }
+
+        .modal-button.primary:hover {
+            background-color: rgba(234, 88, 12, 0.9);
+        }
+
+        /* Restricted Access Message */
+        .restricted-message {
+            text-align: center;
+            padding: 3rem 1rem;
+            background-color: var(--card);
+            border-radius: var(--radius);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin: 2rem 0;
+        }
+
+        .restricted-message h2 {
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .restricted-message p {
+            color: var(--muted-foreground);
+            margin-bottom: 1.5rem;
+        }
+
+        .restricted-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Booking Section */
+        .booking-section {
+            background-color: var(--card);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .booking-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .booking-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .booking-card {
+            background-color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .booking-card:hover {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: var(--accent);
+        }
+
+        .booking-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .booking-vehicle-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .booking-vehicle-plate {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--foreground);
+            margin: 0.5rem 0 0.25rem 0;
+        }
+
+        .booking-vehicle-route {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+        }
+
+        .booking-details {
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+            margin: 1rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .booking-detail-row {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .booking-detail-label {
+            color: var(--muted-foreground);
+        }
+
+        .booking-detail-value {
+            font-weight: 500;
+            color: var(--foreground);
+        }
+
+        .booking-button {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 0.5rem;
+        }
+
+        .booking-button:hover {
+            background-color: rgba(37, 99, 235, 0.9);
+        }
+
+        .booking-button:disabled {
+            background-color: var(--muted);
+            color: var(--muted-foreground);
+            cursor: not-allowed;
+        }
+
+        .booking-success {
+            background-color: #dcfce7;
+            color: #166534;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            display: none;
+            border: 1px solid #86efac;
+            margin-top: 1rem;
+        }
+
+        .booking-success.show {
+            display: block;
+        }
+
+        .no-vehicles-message {
+            text-align: center;
+            padding: 2rem;
+            color: var(--muted-foreground);
+            grid-column: 1 / -1;
+        }
+
+        /* Routes & Pricing Section */
+        .routes-section {
+            background-color: var(--card);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .routes-table {
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        .price-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background-color: var(--input);
+            color: var(--foreground);
+            font-size: 0.875rem;
+        }
+
+        .price-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+
+        .edit-price-btn {
+            padding: 0.5rem 1rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            font-size: 0.875rem;
+        }
+
+        .edit-price-btn:hover {
+            background-color: rgba(37, 99, 235, 0.9);
+        }
+
+        .save-price-btn {
+            padding: 0.5rem 1rem;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            font-size: 0.875rem;
+        }
+
+        .save-price-btn:hover {
+            background-color: rgba(234, 88, 12, 0.9);
+        }
+
+        .cancel-price-btn {
+            padding: 0.5rem 1rem;
+            background-color: var(--muted);
+            color: var(--muted-foreground);
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            font-size: 0.875rem;
+            margin-left: 0.5rem;
+        }
+
+        .cancel-price-btn:hover {
+            background-color: var(--border);
+        }
+
+        .price-display {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Customer Routes View */
+        .customer-routes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .route-card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .route-card:hover {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: var(--accent);
+        }
+
+        .route-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .route-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .route-name {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--foreground);
+            margin: 0.5rem 0 0.25rem 0;
+        }
+
+        .route-details {
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+            margin: 1rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .route-detail-row {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .route-detail-label {
+            color: var(--muted-foreground);
+        }
+
+        .route-detail-value {
+            font-weight: 500;
+            color: var(--foreground);
+        }
+
+        .route-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        /* Parcel Pricing Table */
+        .parcel-pricing-table {
+            margin-top: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .parcel-pricing-table table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .parcel-pricing-table th {
+            background-color: var(--muted);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--foreground);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .parcel-pricing-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .parcel-pricing-table tbody tr:hover {
+            background-color: var(--muted);
+        }
+
+        .parcel-pricing-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Service Type Toggle */
+        .service-type-toggle {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .service-type-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background-color: var(--card);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .service-type-btn.active {
+            border-color: var(--primary);
+            background-color: rgba(37, 99, 235, 0.05);
+            color: var(--primary);
+        }
+
+        /* Earnings Section */
+        .earnings-section {
+            background-color: var(--card);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .earnings-table {
+            overflow-x: auto;
+        }
+
+        .earnings-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background-color: var(--muted);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .summary-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-label {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+        }
+
+        .company-fee {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Vehicle Management Section */
+        .vehicles-section {
+            background-color: var(--card);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .vehicles-table {
+            overflow-x: auto;
+        }
+
+        /* Condition Badge */
+        .condition-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid;
+            white-space: nowrap;
+            display: inline-block;
+        }
+
+        .condition-badge.garage {
+            background-color: #fef3c7;
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+
+        .condition-badge.terminal {
+            background-color: #dbeafe;
+            color: #1e40af;
+            border-color: #93c5fd;
+        }
+
+        .condition-badge.off-work {
+            background-color: #e5e7eb;
+            color: #374151;
+            border-color: #d1d5db;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header .container {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .header-time {
+                text-align: left;
+                width: 100%;
+            }
+
+            .statistics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .fleet-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .drivers-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .operations-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                gap: 0;
+            }
+
+            .nav-link {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.85rem;
+            }
+
+            .customers-table {
+                font-size: 0.8rem;
+            }
+
+            th, td {
+                padding: 0.75rem;
+            }
+
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-left {
+                width: 100%;
+            }
+
+            .nav-links {
+                width: 100%;
+            }
+
+            .nav-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .booking-form {
+                grid-template-columns: 1fr;
+            }
+
+            .booking-results {
+                grid-template-columns: 1fr;
+            }
+
+            .customer-routes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .earnings-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            main {
+                padding: 1rem 0.5rem;
+            }
+
+            header {
+                padding: 1rem;
+            }
+
+            .header-title h1 {
+                font-size: 1.5rem;
+            }
+
+            .header-time .time {
+                font-size: 1.25rem;
+            }
+
+            .statistics {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 1.25rem;
+            }
+
+            .modal-content {
+                border-radius: 8px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-header {
+                padding: 1rem;
+            }
+
+            .modal-body {
+                padding: 1rem;
+                gap: 1rem;
+            }
+
+            .nav-container {
+                gap: 1rem;
+            }
+
+            .nav-links {
+                gap: 0.25rem;
+                flex-wrap: wrap;
+            }
+
+            .nav-link {
+                padding: 0.4rem 0.6rem;
+                font-size: 0.8rem;
+            }
+
+            .drivers-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .auth-box {
+                padding: 1.5rem;
+            }
+
+            .auth-tabs {
+                margin-bottom: 1rem;
+            }
+
+            .earnings-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Authentication Container -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-box">
+            <div class="auth-header">
+                <div class="auth-logo">T</div>
+                <h1 class="auth-title">TransitHub</h1>
+                <p class="auth-subtitle">Vehicle & Delivery Management System</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+            </div>
+            
+            <div class="error-message" id="authError"></div>
+            <div class="success-message" id="authSuccess"></div>
+            
+            <!-- Login Form -->
+            <div class="auth-form-section active" id="loginForm">
+                <div class="auth-form">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="loginEmail" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password">
+                    </div>
+                    <button class="auth-button" onclick="openRoleModal()">Select User Type & Login</button>
+                </div>
+            </div>
+            
+            <!-- Sign Up Form -->
+            <div class="auth-form-section" id="signupForm">
+                <div class="auth-form">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-input" id="signupName" placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="signupEmail" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="signupPassword" placeholder="Create a password">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" class="form-input" id="signupConfirmPassword" placeholder="Confirm your password">
+                    </div>
+                    <button class="auth-button" onclick="openRoleModal('signup')">Select User Type & Create Account</button>
+                </div>
+            </div>
+            
+            <div class="auth-toggle">
+                <span id="authToggleText">Don't have an account? <a onclick="switchAuthTab('signup')">Sign up</a></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Role Selection Modal -->
+    <div class="role-modal" id="roleModal">
+        <div class="role-modal-content">
+            <div class="role-modal-header">
+                <div class="role-modal-header-content">
+                    <h2>Select Your Role</h2>
+                    <p>Choose the type of account you want to create</p>
+                </div>
+                <button class="role-modal-close" onclick="closeRoleModal()">&times;</button>
+            </div>
+            <div class="role-modal-body">
+                <div class="role-selector">
+                    <div class="role-option" onclick="selectRole('Admin')">
+                        <div class="role-icon"><i class="fas fa-crown"></i></div>
+                        <div class="role-text">Administrator</div>
+                        <div class="role-description">Full system access and management</div>
+                    </div>
+                    <div class="role-option" onclick="selectRole('Manager')">
+                        <div class="role-icon"><i class="fas fa-user-tie"></i></div>
+                        <div class="role-text">Manager</div>
+                        <div class="role-description">Team and operations management</div>
+                    </div>
+                    <div class="role-option" onclick="selectRole('Operator')">
+                        <div class="role-icon"><i class="fas fa-headset"></i></div>
+                        <div class="role-text">Operator</div>
+                        <div class="role-description">Route and vehicle operations</div>
+                    </div>
+                    <div class="role-option" onclick="selectRole('Driver')">
+                        <div class="role-icon"><i class="fas fa-truck"></i></div>
+                        <div class="role-text">Driver</div>
+                        <div class="role-description">Vehicle operation and deliveries</div>
+                    </div>
+                    <div class="role-option" onclick="selectRole('Customer')">
+                        <div class="role-icon"><i class="fas fa-user"></i></div>
+                        <div class="role-text">Customer</div>
+                        <div class="role-description">Book vehicles and send parcels</div>
+                    </div>
+                </div>
+                
+                <div id="selectedRoleDisplay" style="display: none;">
+                    <div class="selected-role-display">
+                        <i class="fas fa-check-circle" style="color: var(--primary);"></i>
+                        <span class="selected-role-text" id="selectedRoleText">Administrator</span>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="modal-button" onclick="closeRoleModal()">Cancel</button>
+                    <button class="modal-button primary" onclick="confirmRoleSelection()">Confirm Selection</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Bar (hidden until logged in) -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="#" class="nav-logo">
+                    <div class="nav-logo-icon">T</div>
+                    <span>TransitHub</span>
+                </a>
+                <ul class="nav-links" id="navLinks">
+                    <button class="nav-link active" onclick="switchPage('dashboard')">Dashboard</button>
+                    <button class="nav-link" onclick="switchPage('vehicles')">Vehicles</button>
+                    <button class="nav-link" onclick="switchPage('drivers')">Drivers</button>
+                    <button class="nav-link" onclick="switchPage('customers')">Customers & Parcels</button>
+                    <button class="nav-link" onclick="switchPage('routes')">Routes & Pricing</button>
+                    <button class="nav-link" onclick="switchPage('earnings')">Trips & Earnings</button>
+                </ul>
+            </div>
+            <div class="nav-right">
+                <div class="nav-user-info">
+                    <div class="nav-user-name" id="navUserName">User Name</div>
+                    <div class="nav-user-role" id="navUserRole">Role</div>
+                </div>
+                <button class="nav-logout" onclick="handleLogout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header id="header">
+        <div class="container">
+            <div class="header-left">
+                <div class="header-logo">T</div>
+                <div class="header-title">
+                    <h1 id="pageTitle">TransitHub</h1>
+                    <p id="pageSubtitle">Vehicle & Delivery Management System</p>
+                </div>
+            </div>
+            <div class="header-time">
+                <div class="label">Current Time</div>
+                <div class="time" id="currentTime">12:00 PM</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="mainContent">
+        <!-- Dashboard page -->
+        <div id="dashboard" class="page-section active">
+            <!-- Statistics -->
+            <div class="statistics" id="statistics"></div>
+
+            <!-- Vehicle Booking Section (Only for Customers) -->
+            <div id="bookingSection" class="booking-section" style="display: none;">
+                <h2 class="section-title">Book a Vehicle</h2>
+                
+                <div class="service-type-toggle">
+                    <div class="service-type-btn active" id="passengerServiceBtn" onclick="switchServiceType('passenger')">
+                        <i class="fas fa-users"></i> Passenger Transport
+                    </div>
+                    <div class="service-type-btn" id="parcelServiceBtn" onclick="switchServiceType('parcel')">
+                        <i class="fas fa-box"></i> Parcel Delivery
+                    </div>
+                </div>
+                
+                <div class="booking-form">
+                    <div class="form-group">
+                        <label class="form-label">From Location</label>
+                        <input type="text" class="form-input" id="bookingFrom" placeholder="Enter pickup location">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">To Destination</label>
+                        <select class="form-input" id="bookingDestination">
+                            <option value="">Select destination</option>
+                            <option value="Nairobi">Nairobi</option>
+                            <option value="Nyeri">Nyeri</option>
+                            <option value="Nakuru">Nakuru</option>
+                            <option value="Mombasa">Mombasa</option>
+                            <option value="Kisumu">Kisumu</option>
+                            <option value="Embu">Embu</option>
+                            <option value="Bomet">Bomet</option>
+                            <option value="Meru">Meru</option>
+                            <option value="Isiolo">Isiolo</option>
+                            <option value="Kakamega">Kakamega</option>
+                            <option value="Bungoma">Bungoma</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Travel Date</label>
+                        <input type="date" class="form-input" id="bookingDate">
+                    </div>
+                    <div class="form-group" id="passengerFields">
+                        <label class="form-label">Passengers</label>
+                        <input type="number" class="form-input" id="bookingPassengers" min="1" max="50" value="1">
+                    </div>
+                    <div class="form-group" id="parcelFields" style="display: none;">
+                        <label class="form-label">Parcel Weight (kg)</label>
+                        <input type="number" class="form-input" id="bookingParcelWeight" min="1" max="1000" value="1">
+                    </div>
+                </div>
+                <button class="auth-button" onclick="searchAvailableVehicles()">Search Available Vehicles</button>
+                
+                <div class="booking-success" id="bookingSuccess"></div>
+                
+                <div class="booking-results" id="bookingResults">
+                    <!-- Available vehicles will be displayed here -->
+                </div>
+            </div>
+
+            <!-- Fleet Overview -->
+            <h2 class="section-title">Fleet Overview</h2>
+            <div class="fleet-grid" id="vehicleGrid"></div>
+        </div>
+
+        <!-- Vehicles page -->
+        <div id="vehicles" class="page-section">
+            <!-- Vehicles Statistics -->
+            <div class="statistics" id="vehiclesStatistics"></div>
+
+            <!-- Vehicles List -->
+            <h2 class="section-title">Vehicle Management</h2>
+            <div class="vehicles-section">
+                <div class="vehicles-table">
+                    <table id="vehiclesTable">
+                        <thead>
+                            <tr>
+                                <th>Plate Number</th>
+                                <th>Type</th>
+                                <th>Owner</th>
+                                <th>Current Driver</th>
+                                <th>Condition</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vehiclesTableBody">
+                            <!-- Vehicles will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drivers page -->
+        <div id="drivers" class="page-section">
+            <!-- Driver Statistics -->
+            <div class="statistics" id="driverStatistics"></div>
+
+            <!-- Drivers List -->
+            <h2 class="section-title">Available Drivers</h2>
+            <div class="drivers-grid" id="driversGrid"></div>
+        </div>
+
+        <!-- Customers & Parcels page -->
+        <div id="customers" class="page-section">
+            <!-- Customers & Parcels Statistics -->
+            <div class="statistics" id="customersStatistics"></div>
+
+            <!-- Customers & Parcels Table -->
+            <h2 class="section-title">Deliveries</h2>
+            <div class="customers-table">
+                <table id="customersTable"></table>
+            </div>
+        </div>
+
+        <!-- Routes & Pricing page -->
+        <div id="routes" class="page-section">
+            <!-- Operator/Admin View -->
+            <div id="operatorRoutesSection" class="routes-section" style="display: none;">
+                <h2 class="section-title">Routes & Pricing Management</h2>
+                <p>Manage route prices for different destinations. Only operators can edit these prices.</p>
+                
+                <div class="routes-table">
+                    <table id="routesTable">
+                        <thead>
+                            <tr>
+                                <th>Route</th>
+                                <th>Passenger Price (KES)</th>
+                                <th>Parcel Base Price (KES)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="routesTableBody">
+                            <!-- Routes will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="parcel-pricing-table">
+                    <h3 class="section-title">Parcel Weight Pricing</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Weight Range (kg)</th>
+                                <th>Price per kg (KES)</th>
+                                <th>Additional Fee (KES)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="parcelPricingTableBody">
+                            <!-- Parcel pricing will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="success-message" id="routeSuccess"></div>
+            </div>
+
+            <!-- Customer View -->
+            <div id="customerRoutesSection" class="routes-section" style="display: none;">
+                <h2 class="section-title">Available Routes & Pricing</h2>
+                <p>View our available routes and their current prices.</p>
+                
+                <div class="customer-routes-grid" id="customerRoutesGrid">
+                    <!-- Customer route cards will be populated here -->
+                </div>
+                
+                <div class="parcel-pricing-table">
+                    <h3 class="section-title">Parcel Delivery Pricing</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Weight Range (kg)</th>
+                                <th>Price per kg (KES)</th>
+                                <th>Additional Fee (KES)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customerParcelPricingTableBody">
+                            <!-- Parcel pricing will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trips & Earnings page -->
+        <div id="earnings" class="page-section">
+            <!-- Earnings Statistics -->
+            <div class="statistics" id="earningsStatistics"></div>
+
+            <!-- Earnings Summary -->
+            <div class="earnings-section">
+                <h2 class="section-title">Earnings Summary</h2>
+                <div class="earnings-summary" id="earningsSummary">
+                    <!-- Earnings summary cards will be populated here -->
+                </div>
+
+                <!-- Trips Table -->
+                <h2 class="section-title">Completed Trips</h2>
+                <div class="earnings-table">
+                    <table id="tripsTable">
+                        <thead>
+                            <tr>
+                                <th>Trip ID</th>
+                                <th>Vehicle</th>
+                                <th>Route</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Passengers/Parcels</th>
+                                <th>Total Revenue</th>
+                                <th>Company Fee</th>
+                                <th>Net Earnings</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tripsTableBody">
+                            <!-- Trips will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Vehicle Modal -->
+    <div class="modal" id="vehicleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-header-content">
+                    <h2 id="modalPlate"></h2>
+                    <p id="modalRoute"></p>
+                </div>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Progress Section -->
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <h3 class="progress-title">Journey Progress</h3>
+                        <span class="progress-percent" id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-times">
+                        <span>Depart: <strong id="progressDepart">--:-- --</strong></span>
+                        <span>Current: <strong id="progressCurrent">--:-- --</strong></span>
+                        <span>Arrive: <strong id="progressArrive">--:-- --</strong></span>
+                    </div>
+                </div>
+
+                <!-- Vehicle Location Information -->
+                <div class="info-section">
+                    <h3 class="info-title">Vehicle Location</h3>
+                    <div class="info-grid">
+                        <div class="info-field">
+                            <label class="info-label">Current Location</label>
+                            <div class="info-value" id="vehicleLocation">-</div>
+                        </div>
+                        <div class="info-field">
+                            <label class="info-label">Route Progress</label>
+                            <div class="info-value" id="routeProgress">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Driver Information -->
+                <div class="info-section">
+                    <h3 class="info-title">Driver Information</h3>
+                    <div class="info-grid">
+                        <div class="info-field">
+                            <label class="info-label">Name</label>
+                            <div class="info-value" id="driverName">-</div>
+                        </div>
+                        <div class="info-field">
+                            <label class="info-label">License</label>
+                            <div class="info-value" id="driverLicense">-</div>
+                        </div>
+                        <div class="info-field" style="grid-column: 1 / -1;">
+                            <label class="info-label">Phone</label>
+                            <div class="info-value" id="driverPhone">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendant Information -->
+                <div class="info-section">
+                    <h3 class="info-title">Stage Attendant</h3>
+                    <div class="info-grid">
+                        <div class="info-field">
+                            <label class="info-label">Name</label>
+                            <div class="info-value" id="attendantName">-</div>
+                        </div>
+                        <div class="info-field">
+                            <label class="info-label">Phone</label>
+                            <div class="info-value" id="attendantPhone">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Schedule & Status -->
+                <div class="info-section">
+                    <h3 class="info-title">Schedule & Status</h3>
+                    <div class="info-grid">
+                        <div class="info-field">
+                            <label class="info-label">Departure Time</label>
+                            <input type="text" class="info-input" id="inputDeparture" placeholder="HH:MM AM/PM">
+                        </div>
+                        <div class="info-field">
+                            <label class="info-label">Arrival Time</label>
+                            <input type="text" class="info-input" id="inputArrival" placeholder="HH:MM AM/PM">
+                        </div>
+                        <div class="info-field">
+                            <label class="info-label">Current Time</label>
+                            <input type="text" class="info-input" id="inputCurrent" placeholder="HH:MM AM/PM">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vehicle Status -->
+                <div class="info-section">
+                    <h3 class="info-title">Vehicle Status</h3>
+                    <div class="status-buttons">
+                        <button class="status-button" onclick="changeStatus('Ready')">Ready</button>
+                        <button class="status-button" onclick="changeStatus('In Transit')">In Transit</button>
+                        <button class="status-button" onclick="changeStatus('Completed')">Completed</button>
+                    </div>
+                </div>
+
+                <!-- Vehicle Operations -->
+                <div class="info-section">
+                    <button class="operations-toggle" onclick="toggleOperations()" id="operationsToggle">Show Vehicle Operations</button>
+                    <div id="operationsPanel" style="display: none;">
+                        <div class="operations-buttons">
+                            <button class="operation-button depart" onclick="departNow()" id="departButton">Depart Now</button>
+                            <button class="operation-button arrive" onclick="arriveNow()" id="arriveButton">Arrive Now</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="modal-actions">
+                    <button class="modal-button" onclick="closeModal()">Cancel</button>
+                    <button class="modal-button primary" onclick="updateVehicle()" id="updateVehicleButton">Update Vehicle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Role selection modal functions
+        function openRoleModal(action = 'login') {
+            // Store the current action (login or signup)
+            document.getElementById('roleModal').dataset.action = action;
+            
+            // Reset role selection
+            document.querySelectorAll('.role-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            document.getElementById('selectedRoleDisplay').style.display = 'none';
+            
+            // Show the modal
+            document.getElementById('roleModal').classList.add('active');
+        }
+
+        function closeRoleModal() {
+            document.getElementById('roleModal').classList.remove('active');
+        }
+
+        function selectRole(role) {
+            // Update UI
+            document.querySelectorAll('.role-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.target.closest('.role-option').classList.add('selected');
+            
+            // Update selected role display
+            document.getElementById('selectedRoleDisplay').style.display = 'block';
+            document.getElementById('selectedRoleText').textContent = role;
+            
+            // Store the selected role
+            selectedRole = role;
+        }
+
+        function confirmRoleSelection() {
+            const action = document.getElementById('roleModal').dataset.action;
+            
+            if (!selectedRole) {
+                showAuthError('Please select a role');
+                return;
+            }
+            
+            // Close the modal
+            closeRoleModal();
+            
+            // Proceed with login or signup based on the action
+            if (action === 'login') {
+                handleLogin();
+            } else {
+                handleSignup();
+            }
+        }
+
+        // Rest of the JavaScript code
+        let currentUser = null;
+        let selectedRole = null;
+        let selectedVehicle = null;
+        let sessionId = null;
+        let currentServiceType = 'passenger';
+
+        // Define role permissions according to the requirements
+        const rolePermissions = {
+            'Admin': ['dashboard', 'vehicles', 'drivers', 'customers', 'routes', 'earnings'],
+            'Manager': ['dashboard', 'vehicles', 'drivers', 'earnings'],
+            'Operator': ['dashboard', 'vehicles', 'drivers', 'customers', 'routes', 'earnings'],
+            'Driver': ['dashboard', 'customers', 'earnings'],
+            'Customer': ['dashboard', 'drivers', 'routes']
+        };
+
+        // Define roles that can edit vehicle details
+        const editableRoles = ['Admin', 'Operator', 'Driver'];
+
+        const vehicleIcons = {
+            'Bus': '🚌',
+            'Van': '🚐',
+            'Truck': '🚚'
+        };
+
+        // Add booking data structure - now stored in memory only
+        let bookings = [];
+        let availableVehicles = [];
+
+        // Trips data structure to track completed trips and earnings
+        let trips = JSON.parse(localStorage.getItem('transitHubTrips')) || [];
+
+        // Company fee for passenger vehicles
+        const COMPANY_FEE = 1500;
+
+        // Parcel pricing structure based on weight ranges
+        const parcelPricing = [
+            { minWeight: 1, maxWeight: 5, pricePerKg: 50, additionalFee: 0 },
+            { minWeight: 6, maxWeight: 10, pricePerKg: 45, additionalFee: 50 },
+            { minWeight: 11, maxWeight: 20, pricePerKg: 40, additionalFee: 100 },
+            { minWeight: 21, maxWeight: 50, pricePerKg: 35, additionalFee: 200 },
+            { minWeight: 51, maxWeight: 100, pricePerKg: 30, additionalFee: 300 },
+            { minWeight: 101, maxWeight: 500, pricePerKg: 25, additionalFee: 500 },
+            { minWeight: 501, maxWeight: 1000, pricePerKg: 20, additionalFee: 800 }
+        ];
+
+        // Routes and pricing data - using localStorage to persist changes
+        let routes = JSON.parse(localStorage.getItem('transitHubRoutes')) || [
+            { id: 1, route: 'Nairobi - Nyeri', passengerPrice: 800, parcelBasePrice: 200, duration: '2.5 hours', vehicleTypes: ['Bus', 'Van', 'Truck'] },
+            { id: 2, route: 'Nairobi - Nakuru', passengerPrice: 600, parcelBasePrice: 150, duration: '2 hours', vehicleTypes: ['Bus', 'Van', 'Truck'] },
+            { id: 3, route: 'Nairobi - Mombasa', passengerPrice: 1200, parcelBasePrice: 300, duration: '8 hours', vehicleTypes: ['Bus', 'Van', 'Truck'] },
+            { id: 4, route: 'Nairobi - Kisumu', passengerPrice: 1000, parcelBasePrice: 250, duration: '6 hours', vehicleTypes: ['Bus', 'Van', 'Truck'] },
+            { id: 5, route: 'Nairobi - Embu', passengerPrice: 500, parcelBasePrice: 100, duration: '2.5 hours', vehicleTypes: ['Van', 'Truck'] },
+            { id: 6, route: 'Nairobi - Bomet', passengerPrice: 700, parcelBasePrice: 180, duration: '4 hours', vehicleTypes: ['Bus', 'Van', 'Truck'] },
+            { id: 7, route: 'Nairobi - Meru', passengerPrice: 900, parcelBasePrice: 220, duration: '4 hours', vehicleTypes: ['Bus', 'Van', 'Truck'] },
+            { id: 8, route: 'Nairobi - Isiolo', passengerPrice: 1100, parcelBasePrice: 280, duration: '6 hours', vehicleTypes: ['Bus', 'Truck'] },
+            { id: 9, route: 'Nairobi - Kakamega', passengerPrice: 950, parcelBasePrice: 240, duration: '7 hours', vehicleTypes: ['Bus', 'Truck'] },
+            { id: 10, route: 'Nairobi - Bungoma', passengerPrice: 1000, parcelBasePrice: 260, duration: '7.5 hours', vehicleTypes: ['Bus', 'Truck'] }
+        ];
+
+        // Save routes to localStorage
+        function saveRoutes() {
+            localStorage.setItem('transitHubRoutes', JSON.stringify(routes));
+        }
+
+        // Save trips to localStorage
+        function saveTrips() {
+            localStorage.setItem('transitHubTrips', JSON.stringify(trips));
+        }
+
+        // Extended vehicles data with owner and condition information
+        const vehicles = [
+            {
+                id: 1,
+                plate: 'KDK 008J',
+                type: 'Bus',
+                capacity: 50,
+                cargoCapacity: 200,
+                driver: { name: 'Brian Kigonyi', phone: '+254 701 234 5678', license: 'DL-2024-001' },
+                attendant: { name: 'Grace Adeyemi', phone: '+254 701 234 5679' },
+                departureTime: '08:00 AM',
+                arrivalTime: '10:30 AM',
+                route: 'Nairobi - Nyeri',
+                status: 'Ready',
+                currentTime: '07:45 AM',
+                destinations: ['Nairobi', 'Nyeri'],
+                currentLocation: 'Nairobi Terminal',
+                routeProgress: '0%',
+                owner: 'TransitHub Ltd',
+                condition: 'terminal'
+            },
+            {
+                id: 2,
+                plate: 'KDS 009L',
+                type: 'Van',
+                capacity: 12,
+                cargoCapacity: 100,
+                driver: { name: 'Ahmed Hassan', phone: '+254 701 234 5680', license: 'DL-2024-002' },
+                attendant: { name: 'Zainab Muhammad', phone: '+254 701 234 5681' },
+                departureTime: '09:00 AM',
+                arrivalTime: '11:45 AM',
+                route: 'Nairobi - Nakuru',
+                status: 'Ready',
+                currentTime: '08:45 AM',
+                destinations: ['Nairobi', 'Nakuru'],
+                currentLocation: 'Nairobi Terminal',
+                routeProgress: '0%',
+                owner: 'TransitHub Ltd',
+                condition: 'terminal'
+            },
+            {
+                id: 3,
+                plate: 'KDB 741T',
+                type: 'Truck',
+                capacity: 0, // Trucks don't carry passengers
+                cargoCapacity: 5000, // in kg
+                driver: { name: 'Augastus Mbonyi', phone: '+254 701 234 5682', license: 'DL-2024-003' },
+                attendant: { name: 'John Otieno', phone: '+254 701 234 5683' },
+                departureTime: '06:30 AM',
+                arrivalTime: '02:00 PM',
+                route: 'Nairobi - Mombasa',
+                status: 'In Transit',
+                currentTime: '11:15 AM',
+                destinations: ['Nairobi', 'Mombasa'],
+                currentLocation: 'Mai Mahiu',
+                routeProgress: '45%',
+                owner: 'TransitHub Ltd',
+                condition: 'terminal'
+            },
+            {
+                id: 4,
+                plate: 'KDV 476H',
+                type: 'Bus',
+                capacity: 48,
+                cargoCapacity: 180,
+                driver: { name: 'Fredrick Njiru', phone: '+254 701 234 564', license: 'DL-2024-004' },
+                attendant: { name: 'Kennedy Cheru', phone: '+254 701 234 565' },
+                departureTime: '07:30 AM',
+                arrivalTime: '05:00 PM',
+                route: 'Nairobi - Kisumu',
+                status: 'In Transit',
+                currentTime: '01:15 PM',
+                destinations: ['Nairobi', 'Kisumu'],
+                currentLocation: 'Kericho',
+                routeProgress: '55%',
+                owner: 'TransitHub Ltd',
+                condition: 'terminal'
+            },
+            {
+                id: 5,
+                plate: 'KDD 955R',
+                type: 'Van',
+                capacity: 14,
+                cargoCapacity: 120,
+                driver: { name: 'Jeremy Njuguna', phone: '+254 701 234 5686', license: 'DL-2024-005' },
+                attendant: { name: 'Mary Mutysia', phone: '+254 701 234 5687' },
+                departureTime: '10:00 AM',
+                arrivalTime: '12:30 PM',
+                route: 'Nairobi - Embu',
+                status: 'Ready',
+                currentTime: '09:50 AM',
+                destinations: ['Nairobi', 'Embu'],
+                currentLocation: 'Nairobi Terminal',
+                routeProgress: '0%',
+                owner: 'TransitHub Ltd',
+                condition: 'terminal'
+            },
+            {
+                id: 6,
+                plate: 'KCF 006N',
+                type: 'Truck',
+                capacity: 0, // Trucks don't carry passengers
+                cargoCapacity: 3000, // in kg
+                driver: { name: 'Victor Gichana', phone: '+254 701 234 5688', license: 'DL-2024-006' },
+                attendant: { name: 'Elizabeth Mumbi', phone: '+254 701 234 5689' },
+                departureTime: '05:00 AM',
+                arrivalTime: '01:00 PM',
+                route: 'Nairobi - Bomet',
+                status: 'Completed',
+                currentTime: '01:30 PM',
+                destinations: ['Nairobi', 'Bomet'],
+                currentLocation: 'Bomet Terminal',
+                routeProgress: '100%',
+                owner: 'TransitHub Ltd',
+                condition: 'garage'
+            },
+            {
+                id: 7,
+                plate: 'KBM 123A',
+                type: 'Bus',
+                capacity: 52,
+                cargoCapacity: 220,
+                driver: { name: 'Samuel Maina', phone: '+254 701 234 5690', license: 'DL-2024-007' },
+                attendant: { name: 'Grace Wanjiku', phone: '+254 701 234 5691' },
+                departureTime: '06:00 AM',
+                arrivalTime: '12:00 PM',
+                route: 'Nairobi - Meru',
+                status: 'Ready',
+                currentTime: '05:45 AM',
+                destinations: ['Nairobi', 'Meru'],
+                currentLocation: 'Nairobi Terminal',
+                routeProgress: '0%',
+                owner: 'Meru Express Ltd',
+                condition: 'terminal'
+            },
+            {
+                id: 8,
+                plate: 'KBT 456B',
+                type: 'Van',
+                capacity: 14,
+                cargoCapacity: 150,
+                driver: { name: 'James Omondi', phone: '+254 701 234 5692', license: 'DL-2024-008' },
+                attendant: { name: 'Sarah Atieno', phone: '+254 701 234 5693' },
+                departureTime: '07:00 AM',
+                arrivalTime: '01:00 PM',
+                route: 'Nairobi - Kisumu',
+                status: 'In Transit',
+                currentTime: '10:30 AM',
+                destinations: ['Nairobi', 'Kisumu'],
+                currentLocation: 'Nakuru',
+                routeProgress: '60%',
+                owner: 'Kisumu Shuttle Ltd',
+                condition: 'terminal'
+            },
+            {
+                id: 9,
+                plate: 'KCX 789C',
+                type: 'Truck',
+                capacity: 0,
+                cargoCapacity: 4000,
+                driver: { name: 'Peter Kamau', phone: '+254 701 234 5694', license: 'DL-2024-009' },
+                attendant: { name: 'David Mwangi', phone: '+254 701 234 5695' },
+                departureTime: '04:00 AM',
+                arrivalTime: '04:00 PM',
+                route: 'Nairobi - Mombasa',
+                status: 'Completed',
+                currentTime: '04:30 PM',
+                destinations: ['Nairobi', 'Mombasa'],
+                currentLocation: 'Mombasa Terminal',
+                routeProgress: '100%',
+                owner: 'Coastal Logistics Ltd',
+                condition: 'off-work'
+            },
+            {
+                id: 10,
+                plate: 'KDA 321D',
+                type: 'Bus',
+                capacity: 44,
+                cargoCapacity: 180,
+                driver: { name: 'Michael Odhiambo', phone: '+254 701 234 5696', license: 'DL-2024-010' },
+                attendant: { name: 'Ruth Achieng', phone: '+254 701 234 5697' },
+                departureTime: '09:30 AM',
+                arrivalTime: '03:30 PM',
+                route: 'Nairobi - Kakamega',
+                status: 'Ready',
+                currentTime: '09:15 AM',
+                destinations: ['Nairobi', 'Kakamega'],
+                currentLocation: 'Nairobi Terminal',
+                routeProgress: '0%',
+                owner: 'Western Express Ltd',
+                condition: 'garage'
+            }
+        ];
+
+        // Updated customersData with vehicle plates from the fleet overview
+        const customersData = [
+            {
+                id: 1,
+                name: 'Oluwaseun Adebayo',
+                phone: '+254 802 345 6789',
+                location: 'Nairobi CBD',
+                parcelCount: 3,
+                weight: '15kg',
+                destination: 'Westlands',
+                status: 'in-delivery',
+                vehiclePlate: 'KDK 008J',
+                parcelNumber: 'PK001234'
+            },
+            {
+                id: 2,
+                name: 'Chioma Okafor',
+                phone: '+254 803 456 7890',
+                location: 'Karen, Nairobi',
+                parcelCount: 2,
+                weight: '8kg',
+                destination: 'Kilimani',
+                status: 'delivered',
+                vehiclePlate: 'KDS 009L',
+                parcelNumber: 'PK001235'
+            },
+            {
+                id: 3,
+                name: 'Mohammed Auwal',
+                phone: '+254 804 567 8901',
+                location: 'Eastleigh',
+                parcelCount: 5,
+                weight: '22kg',
+                destination: 'Embakasi',
+                status: 'pending',
+                vehiclePlate: 'KDB 741T',
+                parcelNumber: 'PK001236'
+            },
+            {
+                id: 4,
+                name: 'Amara Chidinma',
+                phone: '+254 805 678 9012',
+                location: 'Thika',
+                parcelCount: 1,
+                weight: '5kg',
+                destination: 'Ruiru',
+                status: 'in-delivery',
+                vehiclePlate: 'KDV 476H',
+                parcelNumber: 'PK001237'
+            },
+            {
+                id: 5,
+                name: 'Taiwo Johnson',
+                phone: '+254 806 789 0123',
+                location: 'Kisumu',
+                parcelCount: 4,
+                weight: '18kg',
+                destination: 'Kisii',
+                status: 'delivered',
+                vehiclePlate: 'KDD 955R',
+                parcelNumber: 'PK001238'
+            },
+            {
+                id: 6,
+                name: 'Nneka Eze',
+                phone: '+254 807 890 1234',
+                location: 'Mombasa',
+                parcelCount: 2,
+                weight: '10kg',
+                destination: 'Malindi',
+                status: 'pending',
+                vehiclePlate: 'KCF 006N',
+                parcelNumber: 'PK001239'
+            },
+            {
+                id: 7,
+                name: 'Peter Musa',
+                phone: '+254 808 901 2345',
+                location: 'Nakuru',
+                parcelCount: 3,
+                weight: '12kg',
+                destination: 'Naivasha',
+                status: 'delivered',
+                vehiclePlate: 'KDK 008J',
+                parcelNumber: 'PK001240'
+            },
+            {
+                id: 8,
+                name: 'Grace Okonkwo',
+                phone: '+254 809 012 3456',
+                location: 'Eldoret',
+                parcelCount: 6,
+                weight: '25kg',
+                destination: 'Kitale',
+                status: 'in-delivery',
+                vehiclePlate: 'KDS 009L',
+                parcelNumber: 'PK001241'
+            }
+        ];
+
+        // Session management functions
+        function generateSessionId() {
+            return 'session_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+        }
+
+        function checkIfUserIsAlreadyLoggedIn(email) {
+            const activeSessions = JSON.parse(localStorage.getItem('activeSessions') || '{}');
+            return activeSessions[email];
+        }
+
+        function registerUserSession(email) {
+            const activeSessions = JSON.parse(localStorage.getItem('activeSessions') || '{}');
+            sessionId = generateSessionId();
+            activeSessions[email] = {
+                sessionId: sessionId,
+                timestamp: Date.now()
+            };
+            localStorage.setItem('activeSessions', JSON.stringify(activeSessions));
+            localStorage.setItem('currentSession', JSON.stringify({
+                email: email,
+                sessionId: sessionId
+            }));
+        }
+
+        function removeUserSession(email) {
+            const activeSessions = JSON.parse(localStorage.getItem('activeSessions') || '{}');
+            delete activeSessions[email];
+            localStorage.setItem('activeSessions', JSON.stringify(activeSessions));
+            localStorage.removeItem('currentSession');
+        }
+
+        function validateCurrentSession() {
+            const currentSession = JSON.parse(localStorage.getItem('currentSession') || 'null');
+            if (!currentSession) return false;
+
+            const activeSessions = JSON.parse(localStorage.getItem('activeSessions') || '{}');
+            const userSession = activeSessions[currentSession.email];
+
+            if (userSession && userSession.sessionId === currentSession.sessionId) {
+                sessionId = currentSession.sessionId;
+                return true;
+            }
+            return false;
+        }
+
+        // Check if user is already logged in on page load
+        window.addEventListener('load', () => {
+            // Check if there's a valid session
+            if (validateCurrentSession()) {
+                const currentSession = JSON.parse(localStorage.getItem('currentSession'));
+                // For demo purposes, we'll create a user session based on stored email
+                // In a real app, you would verify with the server
+                const user = {
+                    name: currentSession.email.split('@')[0],
+                    email: currentSession.email,
+                    role: 'Admin' // Default role for demo
+                };
+                
+                currentUser = user;
+                showMainApp();
+            } else {
+                showAuthScreen();
+            }
+        });
+
+        // Listen for storage events (for cross-tab session management)
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'activeSessions') {
+                // If our session is no longer valid, log out
+                if (!validateCurrentSession()) {
+                    if (currentUser) {
+                        handleLogout(true);
+                    }
+                }
+            } else if (e.key === 'transitHubRoutes') {
+                // If routes are updated, refresh the routes display
+                routes = JSON.parse(localStorage.getItem('transitHubRoutes')) || routes;
+                if (document.getElementById('routes').classList.contains('active')) {
+                    renderRoutesPage();
+                }
+            } else if (e.key === 'transitHubTrips') {
+                // If trips are updated, refresh the trips display
+                trips = JSON.parse(localStorage.getItem('transitHubTrips')) || trips;
+                if (document.getElementById('earnings').classList.contains('active')) {
+                    renderTripsPage();
+                }
+            }
+        });
+
+        function showMainApp() {
+            document.getElementById('authContainer').classList.add('hidden');
+            document.getElementById('navbar').classList.add('active');
+            document.getElementById('header').classList.add('active');
+            document.getElementById('mainContent').classList.add('active');
+            
+            document.getElementById('navUserName').textContent = currentUser.name;
+            document.getElementById('navUserRole').textContent = currentUser.role;
+            
+            // Update navigation based on user role
+            updateNavigation();
+            
+            // Show booking section only for customers
+            if (currentUser.role === 'Customer') {
+                document.getElementById('bookingSection').style.display = 'block';
+            }
+            
+            // Redirect to appropriate page based on role
+            if (currentUser.role === 'Admin') {
+                switchPage('dashboard');
+            } else if (currentUser.role === 'Manager') {
+                switchPage('vehicles');
+            } else if (currentUser.role === 'Operator') {
+                switchPage('dashboard');
+            } else if (currentUser.role === 'Driver') {
+                switchPage('dashboard');
+            } else if (currentUser.role === 'Customer') {
+                switchPage('dashboard');
+            }
+            
+            init();
+        }
+
+        function updateNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const userRole = currentUser.role;
+            
+            navLinks.forEach(link => {
+                const page = link.getAttribute('onclick').match(/'([^']+)'/)[1];
+                
+                // Hide navigation items that user doesn't have access to
+                if (!rolePermissions[userRole].includes(page)) {
+                    link.classList.add('hidden');
+                } else {
+                    link.classList.remove('hidden');
+                }
+            });
+        }
+
+        function showAuthScreen() {
+            document.getElementById('authContainer').classList.remove('hidden');
+            document.getElementById('navbar').classList.remove('active');
+            document.getElementById('header').classList.remove('active');
+            document.getElementById('mainContent').classList.remove('active');
+            
+            // Clear any form data
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('signupName').value = '';
+            document.getElementById('signupEmail').value = '';
+            document.getElementById('signupPassword').value = '';
+            document.getElementById('signupConfirmPassword').value = '';
+            
+            // Clear role selection
+            document.querySelectorAll('.role-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            selectedRole = null;
+            
+            // Clear any error/success messages
+            document.getElementById('authError').classList.remove('show');
+            document.getElementById('authSuccess').classList.remove('show');
+            
+            // Switch to login tab by default
+            switchAuthTab('login');
+        }
+
+        function switchAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form-section').forEach(s => s.classList.remove('active'));
+            
+            if (tab === 'login') {
+                document.querySelector('.auth-tab:nth-child(1)').classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+                document.getElementById('authToggleText').innerHTML = 'Don\'t have an account? <a onclick="switchAuthTab(\'signup\')">Sign up</a>';
+            } else {
+                document.querySelector('.auth-tab:nth-child(2)').classList.add('active');
+                document.getElementById('signupForm').classList.add('active');
+                document.getElementById('authToggleText').innerHTML = 'Already have an account? <a onclick="switchAuthTab(\'login\')">Login</a>';
+            }
+            
+            // Clear messages
+            document.getElementById('authError').classList.remove('show');
+            document.getElementById('authSuccess').classList.remove('show');
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password || !selectedRole) {
+                showAuthError('Please fill in all fields and select a role');
+                return;
+            }
+            
+            // Check if user is already logged in elsewhere
+            if (checkIfUserIsAlreadyLoggedIn(email)) {
+                showAuthError('This user is already logged in on another tab or browser. Please log out from the other session first.');
+                return;
+            }
+            
+            // For demo purposes, we'll create a user session
+            const user = {
+                name: email.split('@')[0],
+                email: email,
+                role: selectedRole
+            };
+            
+            // Register the session
+            registerUserSession(email);
+            
+            currentUser = user;
+            showMainApp();
+        }
+
+        function handleSignup() {
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+            
+            if (!name || !email || !password || !confirmPassword || !selectedRole) {
+                showAuthError('Please fill in all fields and select a role');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showAuthError('Passwords do not match');
+                return;
+            }
+            
+            // Check if user is already logged in elsewhere
+            if (checkIfUserIsAlreadyLoggedIn(email)) {
+                showAuthError('This user is already logged in on another tab or browser. Please log out from the other session first.');
+                return;
+            }
+            
+            // For demo purposes, we'll create a user session
+            const user = {
+                name: name,
+                email: email,
+                role: selectedRole
+            };
+            
+            // Register the session
+            registerUserSession(email);
+            
+            currentUser = user;
+            showMainApp();
+        }
+
+        function showAuthError(message) {
+            const errorEl = document.getElementById('authError');
+            errorEl.textContent = message;
+            errorEl.classList.add('show');
+            
+            // Hide success message if shown
+            document.getElementById('authSuccess').classList.remove('show');
+        }
+
+        function showAuthSuccess(message) {
+            const successEl = document.getElementById('authSuccess');
+            successEl.textContent = message;
+            successEl.classList.add('show');
+            
+            // Hide error message if shown
+            document.getElementById('authError').classList.remove('show');
+            
+            // Auto-hide success message after 3 seconds
+            setTimeout(() => {
+                successEl.classList.remove('show');
+            }, 3000);
+        }
+
+        // Page switching functionality
+        function switchPage(page) {
+            // Hide all page sections
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show the selected page
+            document.getElementById(page).classList.add('active');
+            
+            // Update navigation active state
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`.nav-link[onclick="switchPage('${page}')"]`).classList.add('active');
+            
+            // Update page title
+            updatePageTitle(page);
+            
+            // Render page content
+            renderPageContent(page);
+        }
+
+        function updatePageTitle(page) {
+            const titles = {
+                'dashboard': { title: 'Dashboard', subtitle: 'Vehicle & Delivery Management System' },
+                'vehicles': { title: 'Vehicles', subtitle: 'Vehicle Management & Information' },
+                'drivers': { title: 'Drivers', subtitle: 'Driver Management & Information' },
+                'customers': { title: 'Customers & Parcels', subtitle: 'Customer and Parcel Management' },
+                'routes': { title: 'Routes & Pricing', subtitle: 'Route and Pricing Management' },
+                'earnings': { title: 'Trips & Earnings', subtitle: 'Trip History and Revenue Tracking' }
+            };
+            
+            const titleInfo = titles[page] || { title: 'TransitHub', subtitle: 'Vehicle & Delivery Management System' };
+            
+            document.getElementById('pageTitle').textContent = titleInfo.title;
+            document.getElementById('pageSubtitle').textContent = titleInfo.subtitle;
+        }
+
+        function renderPageContent(page) {
+            switch (page) {
+                case 'dashboard':
+                    renderStatistics();
+                    renderVehicles();
+                    break;
+                case 'vehicles':
+                    renderVehiclesStatistics();
+                    renderVehiclesTable();
+                    break;
+                case 'drivers':
+                    renderDriverStatistics();
+                    renderDrivers();
+                    break;
+                case 'customers':
+                    renderCustomersStatistics();
+                    renderCustomersTable();
+                    break;
+                case 'routes':
+                    renderRoutesPage();
+                    break;
+                case 'earnings':
+                    renderTripsPage();
+                    break;
+            }
+        }
+
+        // Render vehicles statistics
+        function renderVehiclesStatistics() {
+            const garageCount = vehicles.filter(v => v.condition === 'garage').length;
+            const terminalCount = vehicles.filter(v => v.condition === 'terminal').length;
+            const offWorkCount = vehicles.filter(v => v.condition === 'off-work').length;
+            
+            const stats = [
+                {
+                    label: 'Total Vehicles',
+                    value: vehicles.length,
+                    class: 'total'
+                },
+                {
+                    label: 'In Garage',
+                    value: garageCount,
+                    class: 'ready'
+                },
+                {
+                    label: 'At Terminal',
+                    value: terminalCount,
+                    class: 'transit'
+                },
+                {
+                    label: 'Off Work',
+                    value: offWorkCount,
+                    class: 'completed'
+                }
+            ];
+
+            const statisticsDiv = document.getElementById('vehiclesStatistics');
+            statisticsDiv.innerHTML = stats.map(stat => `
+                <div class="stat-card ${stat.class}">
+                    <p class="stat-label">${stat.label}</p>
+                    <p class="stat-value">${stat.value}</p>
+                </div>
+            `).join('');
+        }
+
+        // Render vehicles table
+        function renderVehiclesTable() {
+            const tableBody = document.getElementById('vehiclesTableBody');
+            
+            tableBody.innerHTML = vehicles.map(vehicle => {
+                // Map condition to display text
+                let conditionText = '';
+                let conditionClass = '';
+                
+                switch(vehicle.condition) {
+                    case 'garage':
+                        conditionText = 'In Garage';
+                        conditionClass = 'garage';
+                        break;
+                    case 'terminal':
+                        conditionText = 'At Terminal';
+                        conditionClass = 'terminal';
+                        break;
+                    case 'off-work':
+                        conditionText = 'Off Work';
+                        conditionClass = 'off-work';
+                        break;
+                }
+                
+                return `
+                <tr>
+                    <td>${vehicle.plate}</td>
+                    <td>${vehicle.type}</td>
+                    <td>${vehicle.owner}</td>
+                    <td>${vehicle.driver.name}</td>
+                    <td><span class="condition-badge ${conditionClass}">${conditionText}</span></td>
+                    <td><span class="status-badge ${vehicle.status.toLowerCase().replace(' ', '-')}">${vehicle.status}</span></td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        // Render trips and earnings page
+        function renderTripsPage() {
+            renderEarningsStatistics();
+            renderEarningsSummary();
+            renderTripsTable();
+        }
+
+        // Render earnings statistics
+        function renderEarningsStatistics() {
+            const totalEarnings = trips.reduce((sum, trip) => sum + trip.netEarnings, 0);
+            const totalTrips = trips.length;
+            const totalRevenue = trips.reduce((sum, trip) => sum + trip.totalRevenue, 0);
+            const totalFees = trips.reduce((sum, trip) => sum + trip.companyFee, 0);
+            
+            const stats = [
+                {
+                    label: 'Total Earnings',
+                    value: 'KES ' + totalEarnings.toLocaleString(),
+                    class: 'earnings'
+                },
+                {
+                    label: 'Total Trips',
+                    value: totalTrips,
+                    class: 'trips'
+                },
+                {
+                    label: 'Total Revenue',
+                    value: 'KES ' + totalRevenue.toLocaleString(),
+                    class: 'total'
+                },
+                {
+                    label: 'Total Company Fees',
+                    value: 'KES ' + totalFees.toLocaleString(),
+                    class: 'booked'
+                }
+            ];
+
+            const statisticsDiv = document.getElementById('earningsStatistics');
+            statisticsDiv.innerHTML = stats.map(stat => `
+                <div class="stat-card ${stat.class}">
+                    <p class="stat-label">${stat.label}</p>
+                    <p class="stat-value">${stat.value}</p>
+                </div>
+            `).join('');
+        }
+
+        // Render earnings summary cards
+        function renderEarningsSummary() {
+            const passengerTrips = trips.filter(trip => trip.type === 'passenger');
+            const parcelTrips = trips.filter(trip => trip.type === 'parcel');
+            
+            const passengerRevenue = passengerTrips.reduce((sum, trip) => sum + trip.totalRevenue, 0);
+            const parcelRevenue = parcelTrips.reduce((sum, trip) => sum + trip.totalRevenue, 0);
+            const passengerFees = passengerTrips.reduce((sum, trip) => sum + trip.companyFee, 0);
+            const parcelFees = parcelTrips.reduce((sum, trip) => sum + trip.companyFee, 0);
+            
+            const passengerEarnings = passengerTrips.reduce((sum, trip) => sum + trip.netEarnings, 0);
+            const parcelEarnings = parcelTrips.reduce((sum, trip) => sum + trip.netEarnings, 0);
+            
+            const summaryCards = [
+                {
+                    label: 'Passenger Trips',
+                    value: passengerTrips.length,
+                    description: 'Total passenger journeys'
+                },
+                {
+                    label: 'Parcel Trips',
+                    value: parcelTrips.length,
+                    description: 'Total parcel deliveries'
+                },
+                {
+                    label: 'Passenger Revenue',
+                    value: 'KES ' + passengerRevenue.toLocaleString(),
+                    description: 'Total passenger revenue'
+                },
+                {
+                    label: 'Parcel Revenue',
+                    value: 'KES ' + parcelRevenue.toLocaleString(),
+                    description: 'Total parcel revenue'
+                },
+                {
+                    label: 'Company Fees',
+                    value: 'KES ' + (passengerFees + parcelFees).toLocaleString(),
+                    description: 'Total company fees collected',
+                    highlight: true
+                },
+                {
+                    label: 'Net Earnings',
+                    value: 'KES ' + (passengerEarnings + parcelEarnings).toLocaleString(),
+                    description: 'Total net earnings after fees'
+                }
+            ];
+
+            const summaryDiv = document.getElementById('earningsSummary');
+            summaryDiv.innerHTML = summaryCards.map(card => `
+                <div class="summary-card">
+                    <div class="summary-value ${card.highlight ? 'company-fee' : ''}">${card.value}</div>
+                    <div class="summary-label">${card.label}</div>
+                    <div class="summary-description" style="font-size: 0.75rem; color: var(--muted-foreground); margin-top: 0.5rem;">${card.description}</div>
+                </div>
+            `).join('');
+        }
+
+        // Render trips table
+        function renderTripsTable() {
+            const tableBody = document.getElementById('tripsTableBody');
+            
+            if (trips.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 2rem; color: var(--muted-foreground);">
+                            No completed trips recorded yet. Trips will appear here when vehicles complete their journeys.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = trips.map(trip => `
+                <tr>
+                    <td>${trip.id}</td>
+                    <td>${trip.vehiclePlate} (${trip.vehicleType})</td>
+                    <td>${trip.route}</td>
+                    <td>${trip.date}</td>
+                    <td>${trip.type === 'passenger' ? 'Passenger' : 'Parcel'}</td>
+                    <td>${trip.type === 'passenger' ? trip.passengers + ' passengers' : trip.parcelWeight + ' kg'}</td>
+                    <td>KES ${trip.totalRevenue.toLocaleString()}</td>
+                    <td>KES ${trip.companyFee.toLocaleString()}</td>
+                    <td style="font-weight: bold; color: var(--accent);">KES ${trip.netEarnings.toLocaleString()}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Record a trip when a vehicle completes its journey
+        function recordTrip(vehicleId) {
+            const vehicle = vehicles.find(v => v.id === vehicleId);
+            if (!vehicle || vehicle.status !== 'Completed') return;
+            
+            // Check if trip already recorded for this vehicle
+            const existingTrip = trips.find(trip => trip.vehicleId === vehicleId && trip.date === new Date().toISOString().split('T')[0]);
+            if (existingTrip) return;
+            
+            // Find the route
+            const route = routes.find(r => r.route === vehicle.route);
+            if (!route) return;
+            
+            // Calculate earnings based on vehicle type
+            let trip;
+            
+            if (vehicle.type !== 'Truck') {
+                // Passenger vehicle
+                const passengers = Math.floor(Math.random() * (vehicle.capacity - 10)) + 10; // Random passenger count for demo
+                const totalRevenue = passengers * route.passengerPrice;
+                const companyFee = COMPANY_FEE;
+                const netEarnings = totalRevenue - companyFee;
+                
+                trip = {
+                    id: trips.length + 1,
+                    vehicleId: vehicle.id,
+                    vehiclePlate: vehicle.plate,
+                    vehicleType: vehicle.type,
+                    route: vehicle.route,
+                    date: new Date().toISOString().split('T')[0],
+                    type: 'passenger',
+                    passengers: passengers,
+                    totalRevenue: totalRevenue,
+                    companyFee: companyFee,
+                    netEarnings: netEarnings
+                };
+            } else {
+                // Parcel vehicle
+                const parcelWeight = Math.floor(Math.random() * (vehicle.cargoCapacity - 100)) + 100; // Random weight for demo
+                const totalRevenue = calculateParcelPrice(parcelWeight, route.parcelBasePrice);
+                const companyFee = 0; // No company fee for parcel vehicles
+                const netEarnings = totalRevenue;
+                
+                trip = {
+                    id: trips.length + 1,
+                    vehicleId: vehicle.id,
+                    vehiclePlate: vehicle.plate,
+                    vehicleType: vehicle.type,
+                    route: vehicle.route,
+                    date: new Date().toISOString().split('T')[0],
+                    type: 'parcel',
+                    parcelWeight: parcelWeight,
+                    totalRevenue: totalRevenue,
+                    companyFee: companyFee,
+                    netEarnings: netEarnings
+                };
+            }
+            
+            trips.push(trip);
+            saveTrips();
+            
+            // Update earnings display if on the earnings page
+            if (document.getElementById('earnings').classList.contains('active')) {
+                renderTripsPage();
+            }
+        }
+
+        // Switch between passenger and parcel service types
+        function switchServiceType(type) {
+            currentServiceType = type;
+            
+            // Update UI
+            document.getElementById('passengerServiceBtn').classList.toggle('active', type === 'passenger');
+            document.getElementById('parcelServiceBtn').classList.toggle('active', type === 'parcel');
+            
+            // Show/hide appropriate fields
+            document.getElementById('passengerFields').style.display = type === 'passenger' ? 'block' : 'none';
+            document.getElementById('parcelFields').style.display = type === 'parcel' ? 'block' : 'none';
+            
+            // Clear results
+            document.getElementById('bookingResults').innerHTML = '';
+        }
+
+        // Render appropriate routes page based on user role
+        function renderRoutesPage() {
+            if (currentUser.role === 'Operator' || currentUser.role === 'Admin') {
+                document.getElementById('operatorRoutesSection').style.display = 'block';
+                document.getElementById('customerRoutesSection').style.display = 'none';
+                renderOperatorRoutesTable();
+                renderParcelPricingTable();
+            } else {
+                document.getElementById('operatorRoutesSection').style.display = 'none';
+                document.getElementById('customerRoutesSection').style.display = 'block';
+                renderCustomerRoutesView();
+                renderCustomerParcelPricingTable();
+            }
+        }
+
+        // Calculate parcel price based on weight
+        function calculateParcelPrice(weight, basePrice) {
+            for (const range of parcelPricing) {
+                if (weight >= range.minWeight && weight <= range.maxWeight) {
+                    return basePrice + (weight * range.pricePerKg) + range.additionalFee;
+                }
+            }
+            // If weight exceeds maximum, use the highest range
+            const highestRange = parcelPricing[parcelPricing.length - 1];
+            return basePrice + (weight * highestRange.pricePerKg) + highestRange.additionalFee;
+        }
+
+        // Search for available vehicles based on destination
+        function searchAvailableVehicles() {
+            const destination = document.getElementById('bookingDestination').value;
+            const fromLocation = document.getElementById('bookingFrom').value;
+            const travelDate = document.getElementById('bookingDate').value;
+            
+            if (!destination || !fromLocation || !travelDate) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            if (currentServiceType === 'passenger') {
+                const passengers = parseInt(document.getElementById('bookingPassengers').value);
+                // Filter vehicles that are ready and go to the selected destination
+                availableVehicles = vehicles.filter(vehicle => 
+                    vehicle.status === 'Ready' && 
+                    vehicle.destinations.includes(destination) &&
+                    vehicle.type !== 'Truck' && // Trucks don't carry passengers
+                    vehicle.capacity >= passengers
+                );
+            } else {
+                const parcelWeight = parseInt(document.getElementById('bookingParcelWeight').value);
+                // Filter vehicles that are ready and go to the selected destination
+                availableVehicles = vehicles.filter(vehicle => 
+                    vehicle.status === 'Ready' && 
+                    vehicle.destinations.includes(destination) &&
+                    vehicle.cargoCapacity >= parcelWeight
+                );
+            }
+            
+            displayAvailableVehicles();
+        }
+
+        // Display available vehicles for booking
+        function displayAvailableVehicles() {
+            const bookingResults = document.getElementById('bookingResults');
+            
+            if (availableVehicles.length === 0) {
+                bookingResults.innerHTML = `
+                    <div class="no-vehicles-message">
+                        <p>No available vehicles found for your selected destination and criteria.</p>
+                        <p>Please try a different destination or adjust your search criteria.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            bookingResults.innerHTML = availableVehicles.map(vehicle => {
+                // Find the route
+                const route = routes.find(r => r.route === vehicle.route);
+                
+                if (currentServiceType === 'passenger') {
+                    const passengers = parseInt(document.getElementById('bookingPassengers').value);
+                    const price = route ? route.passengerPrice : 0;
+                    const totalPrice = price * passengers;
+                    
+                    return `
+                    <div class="booking-card">
+                        <div class="booking-card-header">
+                            <div>
+                                <div class="booking-vehicle-icon">${vehicleIcons[vehicle.type] || '🚗'}</div>
+                                <h3 class="booking-vehicle-plate">${vehicle.plate}</h3>
+                                <p class="booking-vehicle-route">${vehicle.type} • ${vehicle.route}</p>
+                            </div>
+                            <span class="status-badge ${vehicle.status.toLowerCase().replace(' ', '-')}">${vehicle.status}</span>
+                        </div>
+                        <div class="booking-details">
+                            <div class="booking-detail-row">
+                                <span class="booking-detail-label">Driver</span>
+                                <span class="booking-detail-value">${vehicle.driver.name}</span>
+                            </div>
+                            <div class="booking-detail-row">
+                                <span class="booking-detail-label">Capacity</span>
+                                <span class="booking-detail-value">${vehicle.capacity} seats</span>
+                            </div>
+                            <div class="booking-detail-row">
+                                <span class="booking-detail-label">Departure</span>
+                                <span class="booking-detail-value">${vehicle.departureTime}</span>
+                            </div>
+                            <div class="booking-detail-row">
+                                <span class="booking-detail-label">Arrival</span>
+                                <span class="booking-detail-value">${vehicle.arrivalTime}</span>
+                            </div>
+                            <div class="booking-detail-row">
+                                <span class="booking-detail-label">Price per seat</span>
+                                <span class="booking-detail-value">KES ${price}</span>
+                            </div>
+                            <div class="booking-detail-row">
+                                <span class="booking-detail-label">Total Price</span>
+                                <span class="booking-detail-value" style="font-weight: bold; color: var(--accent);">KES ${totalPrice}</span>
+                            </div>
+                        </div>
+                        <button class="booking-button" onclick="bookVehicle(${vehicle.id})">Book This Vehicle</button>
+                    </div>
+                `;
+                } else {
+                    const parcelWeight = parseInt(document.getElementById('bookingParcelWeight').value);
+                    const basePrice = route ? route.parcelBasePrice : 0;
+                    const totalPrice = calculateParcelPrice(parcelWeight, basePrice);
+                    
+                    return `
+                    <div class="booking-card">
+                        <div class="booking-card-header">
+                            <div>
+                                <div class="booking-vehicle-icon">${vehicleIcons[vehicle.type] || '🚗'}</div>
+                                <h3 class="booking-vehicle-plate">${vehicle.plate}</h3>
+                                <p class="booking-vehicle-route">${vehicle.type} • ${vehicle.route}</p>
+                            </div>
+                            <span class="status-badge ${vehicle.status.toLowerCase().replace(' ', '-')}">${vehicle.status}</span>
+                        </div>
+                        <div class="booking-details">
+                            <div class="booking-detail-row">
+                                <span class="booking-detail-label">Driver</span>
+                                <span class="booking-detail-value">${vehicle.driver.name}</span>
+                            </div>
+                            <div class="booking-detail-row">
+                                <span class="booking-detail-label">Cargo Capacity</span>
+                                <span class="booking-detail-value">${vehicle.cargoCapacity} kg</span>
+                            </div>
+                            <div class="booking-detail-row">
+                                <span class="booking-detail-label">Departure</span>
+                                <span class="booking-detail-value">${vehicle.departureTime}</span>
+                            </div>
+                            <div class="booking-detail-row">
+                                <span class="booking-detail-label">Arrival</span>
+                                <span class="booking-detail-value">${vehicle.arrivalTime}</span>
+                            </div>
+                            <div class="booking-detail-row">
+                                <span class="booking-detail-label">Parcel Weight</span>
+                                <span class="booking-detail-value">${parcelWeight} kg</span>
+                            </div>
+                            <div class="booking-detail-row">
+                                <span class="booking-detail-label">Total Price</span>
+                                <span class="booking-detail-value" style="font-weight: bold; color: var(--accent);">KES ${totalPrice}</span>
+                            </div>
+                        </div>
+                        <button class="booking-button" onclick="bookVehicle(${vehicle.id})">Book This Vehicle</button>
+                    </div>
+                `;
+                }
+            }).join('');
+        }
+
+        // Book a vehicle
+        function bookVehicle(vehicleId) {
+            const vehicle = availableVehicles.find(v => v.id === vehicleId);
+            const destination = document.getElementById('bookingDestination').value;
+            const fromLocation = document.getElementById('bookingFrom').value;
+            const travelDate = document.getElementById('bookingDate').value;
+            
+            if (!vehicle) {
+                alert('Vehicle not found');
+                return;
+            }
+            
+            // Find the route
+            const route = routes.find(r => r.route === vehicle.route);
+            
+            let booking;
+            
+            if (currentServiceType === 'passenger') {
+                const passengers = parseInt(document.getElementById('bookingPassengers').value);
+                const price = route ? route.passengerPrice : 0;
+                const totalPrice = price * passengers;
+                
+                // Create booking
+                booking = {
+                    id: bookings.length + 1,
+                    vehicleId: vehicle.id,
+                    vehiclePlate: vehicle.plate,
+                    vehicleType: vehicle.type,
+                    customerName: currentUser.name,
+                    customerEmail: currentUser.email,
+                    fromLocation: fromLocation,
+                    destination: destination,
+                    travelDate: travelDate,
+                    passengers: passengers,
+                    price: totalPrice,
+                    bookingDate: new Date().toISOString().split('T')[0],
+                    status: 'Confirmed',
+                    serviceType: 'passenger'
+                };
+            } else {
+                const parcelWeight = parseInt(document.getElementById('bookingParcelWeight').value);
+                const basePrice = route ? route.parcelBasePrice : 0;
+                const totalPrice = calculateParcelPrice(parcelWeight, basePrice);
+                
+                // Create booking
+                booking = {
+                    id: bookings.length + 1,
+                    vehicleId: vehicle.id,
+                    vehiclePlate: vehicle.plate,
+                    vehicleType: vehicle.type,
+                    customerName: currentUser.name,
+                    customerEmail: currentUser.email,
+                    fromLocation: fromLocation,
+                    destination: destination,
+                    travelDate: travelDate,
+                    parcelWeight: parcelWeight,
+                    price: totalPrice,
+                    bookingDate: new Date().toISOString().split('T')[0],
+                    status: 'Confirmed',
+                    serviceType: 'parcel'
+                };
+            }
+            
+            // Add to bookings (in memory only)
+            bookings.push(booking);
+            
+            // Update vehicle status
+            vehicle.status = 'Booked';
+            
+            // Show success message
+            const successMessage = document.getElementById('bookingSuccess');
+            successMessage.textContent = `Successfully booked ${vehicle.plate} for your ${currentServiceType === 'passenger' ? 'trip' : 'parcel delivery'} to ${destination} on ${travelDate}. Total cost: KES ${booking.price}`;
+            successMessage.classList.add('show');
+            
+            // Update UI
+            renderStatistics();
+            renderVehicles();
+            
+            // Clear search results
+            document.getElementById('bookingResults').innerHTML = '';
+            
+            // Hide success message after 5 seconds
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 5000);
+        }
+
+        function init() {
+            updateCurrentTime();
+            renderStatistics();
+            renderVehicles();
+            setInterval(updateCurrentTime, 60000);
+        }
+
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+
+        function renderStatistics() {
+            // Count booked vehicles
+            const bookedCount = vehicles.filter(v => v.status === 'Booked').length;
+            
+            const stats = [
+                {
+                    label: 'Total Vehicles',
+                    value: vehicles.length,
+                    class: 'total'
+                },
+                {
+                    label: 'Ready',
+                    value: vehicles.filter(v => v.status === 'Ready').length,
+                    class: 'ready'
+                },
+                {
+                    label: 'In Transit',
+                    value: vehicles.filter(v => v.status === 'In Transit').length,
+                    class: 'transit'
+                },
+                {
+                    label: 'Booked',
+                    value: bookedCount,
+                    class: 'booked'
+                },
+                {
+                    label: 'Completed',
+                    value: vehicles.filter(v => v.status === 'Completed').length,
+                    class: 'completed'
+                }
+            ];
+
+            const statisticsDiv = document.getElementById('statistics');
+            statisticsDiv.innerHTML = stats.map(stat => `
+                <div class="stat-card ${stat.class}">
+                    <p class="stat-label">${stat.label}</p>
+                    <p class="stat-value">${stat.value}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderDriverStatistics() {
+            const drivers = vehicles.map(v => v.driver);
+            const uniqueDrivers = [...new Set(drivers.map(d => d.name))];
+            
+            const stats = [
+                {
+                    label: 'Total Drivers',
+                    value: uniqueDrivers.length,
+                    class: 'total'
+                },
+                {
+                    label: 'Active (In Transit)',
+                    value: vehicles.filter(v => v.status === 'In Transit').length,
+                    class: 'transit'
+                },
+                {
+                    label: 'Available (Ready)',
+                    value: vehicles.filter(v => v.status === 'Ready').length,
+                    class: 'ready'
+                },
+                {
+                    label: 'On Break (Completed)',
+                    value: vehicles.filter(v => v.status === 'Completed').length,
+                    class: 'completed'
+                }
+            ];
+
+            const statisticsDiv = document.getElementById('driverStatistics');
+            statisticsDiv.innerHTML = stats.map(stat => `
+                <div class="stat-card ${stat.class}">
+                    <p class="stat-label">${stat.label}</p>
+                    <p class="stat-value">${stat.value}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderCustomersStatistics() {
+            const totalParcels = customersData.reduce((sum, c) => sum + c.parcelCount, 0);
+            
+            const stats = [
+                {
+                    label: 'Total Customers',
+                    value: customersData.length,
+                    class: 'customers'
+                },
+                {
+                    label: 'Total Parcels',
+                    value: totalParcels,
+                    class: 'parcels'
+                },
+                {
+                    label: 'Delivered',
+                    value: customersData.filter(c => c.status === 'delivered').length,
+                    class: 'completed'
+                },
+                {
+                    label: 'In Delivery',
+                    value: customersData.filter(c => c.status === 'in-delivery').length,
+                    class: 'transit'
+                }
+            ];
+
+            const statisticsDiv = document.getElementById('customersStatistics');
+            statisticsDiv.innerHTML = stats.map(stat => `
+                <div class="stat-card ${stat.class}">
+                    <p class="stat-label">${stat.label}</p>
+                    <p class="stat-value">${stat.value}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderVehicles() {
+            const vehicleGrid = document.getElementById('vehicleGrid');
+            vehicleGrid.innerHTML = vehicles.map(vehicle => {
+                // Check if user can edit vehicle details
+                const canEdit = editableRoles.includes(currentUser.role);
+                
+                return `
+                <div class="vehicle-card" onclick="openModal(${vehicle.id})">
+                    <div class="vehicle-header">
+                        <div>
+                            <div class="vehicle-icon">${vehicleIcons[vehicle.type] || '🚗'}</div>
+                            <h3 class="vehicle-plate">${vehicle.plate}</h3>
+                            <p class="vehicle-route">${vehicle.type} • ${vehicle.route}</p>
+                        </div>
+                        <span class="status-badge ${vehicle.status.toLowerCase().replace(' ', '-')}">${vehicle.status}</span>
+                    </div>
+                    <div class="vehicle-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Driver</span>
+                            <span class="detail-value">${vehicle.driver.name}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Attendant</span>
+                            <span class="detail-value">${vehicle.attendant.name}</span>
+                        </div>
+                        ${vehicle.type !== 'Truck' ? `
+                        <div class="detail-row">
+                            <span class="detail-label">Passenger Capacity</span>
+                            <span class="detail-value">${vehicle.capacity} seats</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Cargo Capacity</span>
+                            <span class="detail-value">${vehicle.cargoCapacity} kg</span>
+                        </div>
+                        ` : `
+                        <div class="detail-row">
+                            <span class="detail-label">Cargo Capacity</span>
+                            <span class="detail-value">${vehicle.cargoCapacity} kg</span>
+                        </div>
+                        `}
+                    </div>
+                    <div class="schedule-box">
+                        <div class="schedule-item">
+                            <span class="schedule-label">Departure</span>
+                            <span class="schedule-time">${vehicle.departureTime}</span>
+                        </div>
+                        <div class="schedule-item">
+                            <span class="schedule-label">Arrival</span>
+                            <span class="schedule-time arrival">${vehicle.arrivalTime}</span>
+                        </div>
+                    </div>
+                    <button class="vehicle-button">${canEdit ? 'View & Edit Details' : 'View Details'}</button>
+                </div>
+            `}).join('');
+        }
+
+        function renderDrivers() {
+            const driversGrid = document.getElementById('driversGrid');
+            driversGrid.innerHTML = vehicles.map((vehicle, index) => {
+                const driver = vehicle.driver;
+                const firstLetter = driver.name.charAt(0).toUpperCase();
+                
+                return `
+                    <div class="driver-card">
+                        <div class="driver-avatar">${firstLetter}</div>
+                        <h3 class="driver-name">${driver.name}</h3>
+                        <div class="driver-info">
+                            <span>📞 ${driver.phone}</span>
+                        </div>
+                        <div class="driver-license">License: ${driver.license}</div>
+                        <div class="driver-info">
+                            <span>Vehicle: ${vehicle.plate}</span>
+                        </div>
+                        <div class="driver-info">
+                            <span>Route: ${vehicle.route}</span>
+                        </div>
+                        <div class="driver-info">
+                            <span style="background-color: rgba(37, 99, 235, 0.1); padding: 0.25rem 0.5rem; border-radius: 4px; color: var(--primary);">
+                                Status: ${vehicle.status}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCustomersTable() {
+            const table = document.getElementById('customersTable');
+            
+            const headerRow = `
+                <thead>
+                    <tr>
+                        <th>Parcel Number</th>
+                        <th>Customer Name</th>
+                        <th>Phone</th>
+                        <th>Location</th>
+                        <th>Parcels</th>
+                        <th>Weight</th>
+                        <th>Destination</th>
+                        <th>Vehicle</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+            `;
+
+            const bodyRows = `
+                <tbody>
+                    ${customersData.map(customer => `
+                        <tr>
+                            <td>${customer.parcelNumber}</td>
+                            <td>${customer.name}</td>
+                            <td>${customer.phone}</td>
+                            <td>${customer.location}</td>
+                            <td>${customer.parcelCount}</td>
+                            <td>${customer.weight}</td>
+                            <td>${customer.destination}</td>
+                            <td>${customer.vehiclePlate}</td>
+                            <td><span class="status-badge ${customer.status}">${customer.status.replace('-', ' ').toUpperCase()}</span></td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            `;
+
+            table.innerHTML = headerRow + bodyRows;
+        }
+
+        function renderOperatorRoutesTable() {
+            const tableBody = document.getElementById('routesTableBody');
+            const canEdit = currentUser.role === 'Operator' || currentUser.role === 'Admin';
+            
+            tableBody.innerHTML = routes.map(route => `
+                <tr>
+                    <td>${route.route}</td>
+                    <td>
+                        <div class="price-display">
+                            <span>KES</span>
+                            ${canEdit ? `
+                                <input type="number" class="price-input" id="passenger-price-${route.id}" value="${route.passengerPrice}" min="0" step="50">
+                            ` : `
+                                <span>${route.passengerPrice}</span>
+                            `}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="price-display">
+                            <span>KES</span>
+                            ${canEdit ? `
+                                <input type="number" class="price-input" id="parcel-price-${route.id}" value="${route.parcelBasePrice}" min="0" step="50">
+                            ` : `
+                                <span>${route.parcelBasePrice}</span>
+                            `}
+                        </div>
+                    </td>
+                    <td>
+                        ${canEdit ? `
+                            <button class="save-price-btn" onclick="updateRoutePrice(${route.id})">Save</button>
+                        ` : `
+                            <span>Read-only</span>
+                        `}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderParcelPricingTable() {
+            const tableBody = document.getElementById('parcelPricingTableBody');
+            
+            tableBody.innerHTML = parcelPricing.map(range => `
+                <tr>
+                    <td>${range.minWeight} - ${range.maxWeight} kg</td>
+                    <td>${range.pricePerKg}</td>
+                    <td>${range.additionalFee}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderCustomerRoutesView() {
+            const routesGrid = document.getElementById('customerRoutesGrid');
+            
+            routesGrid.innerHTML = routes.map(route => `
+                <div class="route-card">
+                    <div class="route-header">
+                        <div>
+                            <div class="route-icon">🚌</div>
+                            <h3 class="route-name">${route.route}</h3>
+                        </div>
+                    </div>
+                    <div class="route-details">
+                        <div class="route-detail-row">
+                            <span class="route-detail-label">Duration</span>
+                            <span class="route-detail-value">${route.duration}</span>
+                        </div>
+                        <div class="route-detail-row">
+                            <span class="route-detail-label">Vehicle Types</span>
+                            <span class="route-detail-value">${route.vehicleTypes.join(', ')}</span>
+                        </div>
+                        <div class="route-detail-row">
+                            <span class="route-detail-label">Passenger Price</span>
+                            <span class="route-detail-value">KES ${route.passengerPrice}</span>
+                        </div>
+                        <div class="route-detail-row">
+                            <span class="route-detail-label">Parcel Base Price</span>
+                            <span class="route-detail-value">KES ${route.parcelBasePrice}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCustomerParcelPricingTable() {
+            const tableBody = document.getElementById('customerParcelPricingTableBody');
+            
+            tableBody.innerHTML = parcelPricing.map(range => `
+                <tr>
+                    <td>${range.minWeight} - ${range.maxWeight} kg</td>
+                    <td>${range.pricePerKg}</td>
+                    <td>${range.additionalFee}</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateRoutePrice(routeId) {
+            const passengerPriceInput = document.getElementById(`passenger-price-${routeId}`);
+            const parcelPriceInput = document.getElementById(`parcel-price-${routeId}`);
+            const newPassengerPrice = parseInt(passengerPriceInput.value);
+            const newParcelPrice = parseInt(parcelPriceInput.value);
+            
+            if (isNaN(newPassengerPrice) || newPassengerPrice < 0 || isNaN(newParcelPrice) || newParcelPrice < 0) {
+                alert('Please enter valid prices');
+                return;
+            }
+            
+            // Update the route prices
+            const routeIndex = routes.findIndex(r => r.id === routeId);
+            if (routeIndex !== -1) {
+                routes[routeIndex].passengerPrice = newPassengerPrice;
+                routes[routeIndex].parcelBasePrice = newParcelPrice;
+                
+                // Save to localStorage
+                saveRoutes();
+                
+                // Show success message
+                const successMessage = document.getElementById('routeSuccess');
+                successMessage.textContent = `Prices for ${routes[routeIndex].route} updated: Passenger - KES ${newPassengerPrice}, Parcel Base - KES ${newParcelPrice}`;
+                successMessage.classList.add('show');
+                
+                // Hide success message after 3 seconds
+                setTimeout(() => {
+                    successMessage.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        function parseTimeToMinutes(timeStr) {
+            const [time, period] = timeStr.split(' ');
+            let [hours, minutes] = time.split(':').map(Number);
+
+            if (period === 'PM' && hours !== 12) hours += 12;
+            if (period === 'AM' && hours === 12) hours = 0;
+
+            return hours * 60 + minutes;
+        }
+
+        function calculateProgress() {
+            if (!selectedVehicle) return 0;
+            if (selectedVehicle.status === 'Ready') return 0;
+            if (selectedVehicle.status === 'Completed') return 100;
+
+            try {
+                const departure = parseTimeToMinutes(selectedVehicle.departureTime);
+                const arrival = parseTimeToMinutes(selectedVehicle.arrivalTime);
+                const current = parseTimeToMinutes(selectedVehicle.currentTime);
+
+                if (arrival <= departure) return 50;
+
+                const progress = ((current - departure) / (arrival - departure)) * 100;
+                return Math.min(Math.max(progress, 0), 100);
+            } catch (e) {
+                console.error("Error calculating progress:", e);
+                return 50; // Default to 50% if parsing fails
+            }
+        }
+
+        function openModal(vehicleId) {
+            selectedVehicle = vehicles.find(v => v.id === vehicleId);
+            if (!selectedVehicle) return;
+
+            document.getElementById('modalPlate').textContent = selectedVehicle.plate;
+            document.getElementById('modalRoute').textContent = `${selectedVehicle.type} • ${selectedVehicle.route}`;
+
+            document.getElementById('vehicleLocation').textContent = selectedVehicle.currentLocation;
+            document.getElementById('routeProgress').textContent = selectedVehicle.routeProgress;
+
+            document.getElementById('driverName').textContent = selectedVehicle.driver.name;
+            document.getElementById('driverLicense').textContent = selectedVehicle.driver.license;
+            document.getElementById('driverPhone').textContent = selectedVehicle.driver.phone;
+
+            document.getElementById('attendantName').textContent = selectedVehicle.attendant.name;
+            document.getElementById('attendantPhone').textContent = selectedVehicle.attendant.phone;
+
+            document.getElementById('inputDeparture').value = selectedVehicle.departureTime;
+            document.getElementById('inputArrival').value = selectedVehicle.arrivalTime;
+            document.getElementById('inputCurrent').value = selectedVehicle.currentTime;
+
+            updateProgressDisplay();
+            updateStatusButtons();
+            updateOperationButtons();
+
+            // Check if user can edit vehicle details
+            const canEdit = editableRoles.includes(currentUser.role);
+            
+            if (!canEdit) {
+                // Set modal to read-only mode for non-editable roles
+                document.getElementById('inputDeparture').disabled = true;
+                document.getElementById('inputArrival').disabled = true;
+                document.getElementById('inputCurrent').disabled = true;
+                document.querySelector('.status-buttons').style.display = 'none';
+                document.querySelector('.operations-toggle').style.display = 'none';
+                document.getElementById('updateVehicleButton').style.display = 'none';
+            } else {
+                // Set modal to editable mode for allowed roles
+                document.getElementById('inputDeparture').disabled = false;
+                document.getElementById('inputArrival').disabled = false;
+                document.getElementById('inputCurrent').disabled = false;
+                document.querySelector('.status-buttons').style.display = 'flex';
+                document.querySelector('.operations-toggle').style.display = 'block';
+                document.getElementById('updateVehicleButton').style.display = 'block';
+            }
+
+            document.getElementById('vehicleModal').classList.add('active');
+            document.getElementById('operationsPanel').style.display = 'none';
+            document.getElementById('operationsToggle').textContent = 'Show Vehicle Operations';
+        }
+
+        function updateProgressDisplay() {
+            const progress = calculateProgress();
+            document.getElementById('progressPercent').textContent = `${Math.round(progress)}%`;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            document.getElementById('progressDepart').textContent = selectedVehicle.departureTime;
+            document.getElementById('progressCurrent').textContent = selectedVehicle.currentTime;
+            document.getElementById('progressArrive').textContent = selectedVehicle.arrivalTime;
+        }
+
+        function updateStatusButtons() {
+            document.querySelectorAll('.status-button').forEach(button => {
+                button.classList.remove('active');
+                if (button.textContent === selectedVehicle.status) {
+                    button.classList.add('active');
+                }
+            });
+        }
+
+        function updateOperationButtons() {
+            const departButton = document.getElementById('departButton');
+            const arriveButton = document.getElementById('arriveButton');
+
+            departButton.disabled = selectedVehicle.status === 'In Transit' || selectedVehicle.status === 'Completed';
+            arriveButton.disabled = selectedVehicle.status !== 'In Transit';
+        }
+
+        function changeStatus(status) {
+            // Check if user can edit
+            if (!editableRoles.includes(currentUser.role)) {
+                alert('You do not have permission to edit vehicle details.');
+                return;
+            }
+            
+            selectedVehicle.status = status;
+            updateStatusDisplayBasedOnStatus();
+            updateOperationButtons();
+            
+            // Record trip when status changes to Completed
+            if (status === 'Completed') {
+                recordTrip(selectedVehicle.id);
+            }
+        }
+
+        function updateStatusDisplayBasedOnStatus() {
+             const progress = calculateProgress();
+             document.getElementById('progressPercent').textContent = `${Math.round(progress)}%`;
+             document.getElementById('progressFill').style.width = `${progress}%`;
+             document.getElementById('progressDepart').textContent = selectedVehicle.departureTime;
+             document.getElementById('progressCurrent').textContent = selectedVehicle.currentTime;
+             document.getElementById('progressArrive').textContent = selectedVehicle.arrivalTime;
+
+             // Update the visual status badge in the main grid
+             const vehicleCard = document.querySelector(`.vehicle-card[onclick="openModal(${selectedVehicle.id})"]`);
+             if (vehicleCard) {
+                 const statusBadge = vehicleCard.querySelector('.status-badge');
+                 statusBadge.textContent = selectedVehicle.status;
+                 statusBadge.className = `status-badge ${selectedVehicle.status.toLowerCase().replace(' ', '-')}`;
+             }
+        }
+
+        function departNow() {
+            // Check if user can edit
+            if (!editableRoles.includes(currentUser.role)) {
+                alert('You do not have permission to edit vehicle details.');
+                return;
+            }
+            
+            const now = new Date();
+            const departureTime = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+            selectedVehicle.status = 'In Transit';
+            selectedVehicle.departureTime = departureTime;
+            selectedVehicle.currentTime = departureTime;
+            selectedVehicle.currentLocation = selectedVehicle.destinations[0] + ' Terminal';
+            selectedVehicle.routeProgress = '0%';
+
+            updateStatusButtons();
+            updateStatusDisplayBasedOnStatus();
+            updateOperationButtons();
+            document.getElementById('inputDeparture').value = departureTime;
+            document.getElementById('inputCurrent').value = departureTime;
+            document.getElementById('vehicleLocation').textContent = selectedVehicle.currentLocation;
+            document.getElementById('routeProgress').textContent = selectedVehicle.routeProgress;
+            document.getElementById('operationsPanel').style.display = 'none';
+            document.getElementById('operationsToggle').textContent = 'Show Vehicle Operations';
+        }
+
+        function arriveNow() {
+            // Check if user can edit
+            if (!editableRoles.includes(currentUser.role)) {
+                alert('You do not have permission to edit vehicle details.');
+                return;
+            }
+            
+            const now = new Date();
+            const arrivalTime = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+            selectedVehicle.status = 'Completed';
+            selectedVehicle.arrivalTime = arrivalTime;
+            selectedVehicle.currentTime = arrivalTime;
+            selectedVehicle.currentLocation = selectedVehicle.destinations[1] + ' Terminal';
+            selectedVehicle.routeProgress = '100%';
+
+            updateStatusButtons();
+            updateStatusDisplayBasedOnStatus();
+            updateOperationButtons();
+            document.getElementById('inputArrival').value = arrivalTime;
+            document.getElementById('inputCurrent').value = arrivalTime;
+            document.getElementById('vehicleLocation').textContent = selectedVehicle.currentLocation;
+            document.getElementById('routeProgress').textContent = selectedVehicle.routeProgress;
+            document.getElementById('operationsPanel').style.display = 'none';
+            document.getElementById('operationsToggle').textContent = 'Show Vehicle Operations';
+        }
+
+        function toggleOperations() {
+            // Check if user can edit
+            if (!editableRoles.includes(currentUser.role)) {
+                alert('You do not have permission to edit vehicle details.');
+                return;
+            }
+            
+            const panel = document.getElementById('operationsPanel');
+            const toggle = document.getElementById('operationsToggle');
+
+            if (panel.style.display === 'none') {
+                panel.style.display = 'block';
+                toggle.textContent = 'Hide Operations';
+            } else {
+                panel.style.display = 'none';
+                toggle.textContent = 'Show Vehicle Operations';
+            }
+        }
+
+        function updateVehicle() {
+            // Check if user can edit
+            if (!editableRoles.includes(currentUser.role)) {
+                alert('You do not have permission to edit vehicle details.');
+                return;
+            }
+            
+            selectedVehicle.departureTime = document.getElementById('inputDeparture').value;
+            selectedVehicle.arrivalTime = document.getElementById('inputArrival').value;
+            selectedVehicle.currentTime = document.getElementById('inputCurrent').value;
+
+            // Re-render statistics and vehicles to reflect any potential changes
+            renderStatistics();
+            renderVehicles();
+            renderDriverStatistics();
+            renderCustomersStatistics();
+            updateStatusDisplayBasedOnStatus(); // Update modal display as well
+            closeModal();
+        }
+
+        function closeModal() {
+            document.getElementById('vehicleModal').classList.remove('active');
+            selectedVehicle = null;
+            document.getElementById('operationsPanel').style.display = 'none';
+        }
+
+        document.getElementById('vehicleModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeModal();
+            }
+        });
+        
+        function handleLogout(silent = false) {
+            if (!silent && !confirm('Are you sure you want to logout?')) {
+                return;
+            }
+            
+            // Remove the session
+            if (currentUser) {
+                removeUserSession(currentUser.email);
+            }
+            
+            currentUser = null;
+            selectedRole = null;
+            sessionId = null;
+            showAuthScreen();
+            
+            if (!silent) {
+                // Show logout success message
+                showAuthSuccess('You have been successfully logged out.');
+            }
+        }
+
+        // Add event listener for role modal
+        document.getElementById('roleModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeRoleModal();
+            }
+        });
+    </script>
+</body>
+</html>
+<script>
+import { createClient } from '@supabase/supabase-js'
+const supabaseUrl = 'https://urbvwrzgbdwfhuirzirj.supabase.co'
+const supabaseKey = process.env.SUPABASE_KEY
+const supabase = createClient(supabaseUrl, supabaseKey)
+</script>
